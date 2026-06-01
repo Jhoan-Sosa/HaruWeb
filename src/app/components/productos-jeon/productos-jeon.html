@@ -1,0 +1,188 @@
+<!-- Header / Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand fw-bold" routerLink="/menu">HARU NIKKEI</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav mx-auto">
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/menu" [class.active]="activeTab === 'menu'">Menu</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" [class.active]="activeTab === 'categorias'" (click)="scrollToCategories()">Categorías</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" [class.active]="activeTab === 'reservas'" (click)="goToReservas()">Reservas</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" [class.active]="activeTab === 'extras'" (click)="goToExtras()">Extras</a>
+        </li>
+      </ul>
+      <div class="dropdown ms-auto">
+        <button class="btn btn-outline-light dropdown-toggle user-btn" type="button" data-bs-toggle="dropdown">
+          <i class="bi bi-person-circle me-1"></i> {{ userName || 'Mi Perfil' }}
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><a class="dropdown-item" (click)="goToPerfil()"><i class="bi bi-person me-2"></i>Mi Perfil</a></li>
+          <li><a class="dropdown-item" (click)="goToPedidos()"><i class="bi bi-bag me-2"></i>Mis Pedidos</a></li>
+          <li><a class="dropdown-item" (click)="goToReservasUsuario()"><i class="bi bi-calendar me-2"></i>Mis Reservas</a>
+          </li>
+          <li>
+            <hr class="dropdown-divider">
+          </li>
+          <li><a class="dropdown-item text-danger" (click)="logout()"><i class="bi bi-box-arrow-right me-2"></i>Cerrar
+              Sesión</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Banner de la categoría -->
+<section class="category-banner">
+  <div class="container">
+    <div class="banner-content">
+      <h2>CATEGORÍAS</h2>
+      <h1>JEON</h1>
+      <p>Crujientes panqueques coreanos fusionados con la delicadeza de la técnica Nikkei. Un viaje de texturas y sabores tradicionales.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Lista de productos en TARJETAS -->
+<section class="productos-section">
+  <div class="container">
+    <div class="productos-grid">
+      
+      <!-- Pajeon -->
+      <div class="producto-card" (click)="verDetalle('pajeon')">
+        <div class="producto-imagen">
+          <img src="https://raw.githubusercontent.com/Jhoan-Sosa/Imagenes-HaruNikkeiaApp/main/images/CATEGORIAS/JEON/Pajeon_1.jpg" alt="Pajeon">
+        </div>
+        <div class="producto-info">
+          <h3>Pajeon</h3>
+          <p class="producto-descripcion">Panqueque crujiente de cebolla verde con camarones y calamar.</p>
+          <div class="producto-footer">
+            <span class="producto-precio">S/ 32.00</span>
+            <button class="btn-agregar" (click)="$event.stopPropagation(); agregarAlCarrito('Pajeon', 32)">AÑADIR</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kimchi Jeon -->
+      <div class="producto-card" (click)="verDetalle('kimchi-jeon')">
+        <div class="producto-imagen">
+          <img src="https://github.com/Jhoan-Sosa/Imagenes-HaruNikkeiaApp/raw/main/images/CATEGORIAS/JEON/KimchiJeon_2.jpg" alt="Kimchi Jeon">
+        </div>
+        <div class="producto-info">
+          <h3>Kimchi Jeon</h3>
+          <div class="etiquetas">
+            <span class="etiqueta">PICANTE</span>
+          </div>
+          <p class="producto-descripcion">Panqueque de kimchi fermentado.</p>
+          <div class="producto-footer">
+            <span class="producto-precio">S/ 28.00</span>
+            <button class="btn-agregar" (click)="$event.stopPropagation(); agregarAlCarrito('Kimchi Jeon', 28)">AÑADIR</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gamjajeon -->
+      <div class="producto-card" (click)="verDetalle('gamjajeon')">
+        <div class="producto-imagen">
+          <img src="https://raw.githubusercontent.com/Jhoan-Sosa/Imagenes-HaruNikkeiaApp/main/images/CATEGORIAS/JEON/Gamjajeon_3.webp" alt="Gamjajeon">
+        </div>
+        <div class="producto-info">
+          <h3>Gamjajeon</h3>
+          <p class="producto-descripcion">Panqueque de papa rallada.</p>
+          <div class="producto-footer">
+            <span class="producto-precio">S/ 24.00</span>
+            <button class="btn-agregar" (click)="$event.stopPropagation(); agregarAlCarrito('Gamjajeon', 24)">AÑADIR</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Haemul Pajeon -->
+      <div class="producto-card" (click)="verDetalle('haemul-pajeon')">
+        <div class="producto-imagen">
+          <img src="https://raw.githubusercontent.com/Jhoan-Sosa/Imagenes-HaruNikkeiaApp/main/images/CATEGORIAS/JEON/HaemulPajeon_4.jpg" alt="Haemul Pajeon">
+        </div>
+        <div class="producto-info">
+          <h3>Haemul Pajeon</h3>
+          <p class="producto-descripcion">Pajeon premium con más mariscos (camarones, calamar, mejillones).</p>
+          <div class="producto-footer">
+            <span class="producto-precio">S/ 38.00</span>
+            <button class="btn-agregar" (click)="$event.stopPropagation(); agregarAlCarrito('Haemul Pajeon', 38)">AÑADIR</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Yachaejeon -->
+      <div class="producto-card" (click)="verDetalle('yachaejeon')">
+        <div class="producto-imagen">
+          <img src="https://raw.githubusercontent.com/Jhoan-Sosa/Imagenes-HaruNikkeiaApp/main/images/CATEGORIAS/JEON/Yachaejeon_5.jpg" alt="Yachaejeon">
+        </div>
+        <div class="producto-info">
+          <h3>Yachaejeon</h3>
+          <div class="etiquetas">
+            <span class="etiqueta">VEGETARIANO</span>
+          </div>
+          <p class="producto-descripcion">Panqueque mixto de vegetales (cebolla, zanahoria, calabacín).</p>
+          <div class="producto-footer">
+            <span class="producto-precio">S/ 26.00</span>
+            <button class="btn-agregar" (click)="$event.stopPropagation(); agregarAlCarrito('Yachaejeon', 26)">AÑADIR</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Jeon Bokkeum -->
+      <div class="producto-card" (click)="verDetalle('jeon-bokkeum')">
+        <div class="producto-imagen">
+          <img src="https://raw.githubusercontent.com/Jhoan-Sosa/Imagenes-HaruNikkeiaApp/main/images/CATEGORIAS/JEON/JeonBokkeum_6.jpg" alt="Jeon Bokkeum">
+        </div>
+        <div class="producto-info">
+          <h3>Jeon Bokkeum</h3>
+          <p class="producto-descripcion">Variedad de mini panqueques (papa, calabacín, kimchi).</p>
+          <div class="producto-footer">
+            <span class="producto-precio">S/ 30.00</span>
+            <button class="btn-agregar" (click)="$event.stopPropagation(); agregarAlCarrito('Jeon Bokkeum', 30)">AÑADIR</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-4 mb-4">
+        <h5>Visítanos en Huancayo</h5>
+        <p>Te esperamos en el corazón de la ciudad para brindarte una experiencia Nikkei inigualable. Reservas disponibles para almuerzos y cenas.</p>
+        <p class="address">Jr Ayacucho 464 - interior, Huancayo, Perú</p>
+      </div>
+      <div class="col-md-4 mb-4">
+        <h5>CONTACTO</h5>
+        <p>+51 972 516 519</p>
+        <p>harunikkeio@gmail.com</p>
+        <p>Lun-Sab: 1pm - 11pm</p>
+      </div>
+      <div class="col-md-4 mb-4">
+        <h5>Enlaces</h5>
+        <ul class="list-unstyled">
+          <li><a href="#">HARU NIKKEI</a></li>
+          <li><a href="#">CONTÁCTANOS</a></li>
+          <li><a href="#">POLITICAS Y PRIVACIDAD</a></li>
+        </ul>
+      </div>
+    </div>
+    <hr>
+    <div class="text-center">
+      <p>&copy; {{ currentYear }} HARU Comida Fusión Nikkei - Huancayo. Todos los derechos reservados.</p>
+    </div>
+  </div>
+</footer>

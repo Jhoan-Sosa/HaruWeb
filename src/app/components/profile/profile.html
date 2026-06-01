@@ -1,0 +1,219 @@
+<!-- Header / Navbar (IGUAL AL MENÚ) -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand fw-bold" routerLink="/menu">HARU NIKKEI</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav mx-auto">
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/menu">Menú</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="scrollToCategories()">Categorías</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="goToReservas()">Reservas</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="goToExtras()">Extras</a>
+        </li>
+      </ul>
+      
+      <a routerLink="/cart" class="cart-icon me-3">
+        <i class="bi bi-cart3"></i>
+        <span class="cart-count" *ngIf="cartItemCount > 0">{{ cartItemCount }}</span>
+      </a>
+      
+      <div class="dropdown ms-auto">
+        <button class="btn btn-outline-light dropdown-toggle user-btn" type="button" data-bs-toggle="dropdown">
+          <i class="bi bi-person-circle me-1"></i> {{ userName || 'Mi Perfil' }}
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><a class="dropdown-item" (click)="goToPerfil()"><i class="bi bi-person me-2"></i>Mi Perfil</a></li>
+          <li><a class="dropdown-item" (click)="goToPedidos()"><i class="bi bi-bag me-2"></i>Mis Pedidos</a></li>
+          <li><a class="dropdown-item" (click)="goToReservasUsuario()"><i class="bi bi-calendar me-2"></i>Mis Reservas</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item text-danger" (click)="logout()"><i class="bi bi-box-arrow-right me-2"></i>Cerrar Sesión</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ========== PROFILE SECTION ========== -->
+<section class="profile-section">
+  <div class="container py-5">
+    <div class="row g-4">
+      <!-- COLUMNA IZQUIERDA - Contenido de MIS DATOS PERSONALES -->
+      <div class="col-lg-8">
+        <div class="profile-header mb-4">
+          <h1 class="profile-title">Mi Perfil</h1>
+          <p class="profile-subtitle">Gestiona tu información personal y preferencias de seguridad.</p>
+          <div class="divider-left"></div>
+        </div>
+
+        <!-- Datos personales editables -->
+        <div class="info-card">
+          <h3 class="card-title">
+            <i class="bi bi-person-badge"></i>
+            MIS DATOS PERSONALES
+          </h3>
+          
+          <div class="row g-4">
+            <div class="col-md-6">
+              <div class="info-field">
+                <label class="info-label">NOMBRE COMPLETO</label>
+                <div class="info-value" *ngIf="!isEditing">{{ userData.fullName || 'No especificado' }}</div>
+                <input type="text" class="form-control profile-input" *ngIf="isEditing" [(ngModel)]="userData.fullName" placeholder="Tu nombre completo">
+              </div>
+            </div>
+            
+            <div class="col-md-6">
+              <div class="info-field">
+                <label class="info-label">TELÉFONO</label>
+                <div class="info-value" *ngIf="!isEditing">{{ userData.phone || 'No especificado' }}</div>
+                <input type="tel" class="form-control profile-input" *ngIf="isEditing" [(ngModel)]="userData.phone" placeholder="+51 900 000 000">
+              </div>
+            </div>
+            
+            <div class="col-md-6">
+              <div class="info-field">
+                <label class="info-label">CORREO ELECTRÓNICO</label>
+                <div class="info-value" *ngIf="!isEditing">{{ userData.email || 'No especificado' }}</div>
+                <input type="email" class="form-control profile-input" *ngIf="isEditing" [(ngModel)]="userData.email" placeholder="correo@ejemplo.com">
+              </div>
+            </div>
+            
+            <div class="col-md-6">
+              <div class="info-field">
+                <label class="info-label">DIRECCIÓN</label>
+                <div class="info-value" *ngIf="!isEditing">{{ userData.address || 'No especificada' }}</div>
+                <input type="text" class="form-control profile-input" *ngIf="isEditing" [(ngModel)]="userData.address" placeholder="Tu dirección">
+              </div>
+            </div>
+            
+            <div class="col-md-6">
+              <div class="info-field">
+                <label class="info-label">DNI</label>
+                <div class="info-value" *ngIf="!isEditing">{{ userData.dni || 'No especificado' }}</div>
+                <input type="text" class="form-control profile-input" *ngIf="isEditing" [(ngModel)]="userData.dni" placeholder="DNI" maxlength="8">
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Seguridad MEJORADA -->
+        <div class="security-card">
+          <h3 class="card-title">
+            <i class="bi bi-shield-lock"></i>
+            Seguridad
+          </h3>
+          <p class="security-text">Actualiza tu contraseña para mantener tu cuenta protegida.</p>
+          
+          <!-- Botón para mostrar campos -->
+          <button class="btn-change-password" (click)="togglePasswordChange()">
+            <i class="bi bi-key me-2"></i>{{ isChangingPassword ? 'Cancelar' : 'Cambiar contraseña' }}
+          </button>
+          
+          <!-- Campos para cambiar contraseña -->
+          <div class="password-fields" *ngIf="isChangingPassword">
+            <div class="row g-3 mt-2">
+              <div class="col-md-4">
+                <label class="password-label">CONTRASEÑA ACTUAL</label>
+                <input type="password" class="form-control profile-input" 
+                       [(ngModel)]="passwordData.current" 
+                       placeholder="Ingresa tu contraseña actual">
+              </div>
+              <div class="col-md-4">
+                <label class="password-label">NUEVA CONTRASEÑA</label>
+                <input type="password" class="form-control profile-input" 
+                       [(ngModel)]="passwordData.new" 
+                       placeholder="Mínimo 6 caracteres">
+                <small class="form-text">La contraseña debe tener al menos 6 caracteres</small>
+              </div>
+              <div class="col-md-4">
+                <label class="password-label">CONFIRMAR NUEVA CONTRASEÑA</label>
+                <input type="password" class="form-control profile-input" 
+                       [(ngModel)]="passwordData.confirm" 
+                       placeholder="Repite tu nueva contraseña">
+              </div>
+            </div>
+            <div class="mt-3">
+              <button class="btn-save-password" (click)="changePassword()" 
+                      [disabled]="!passwordData.current || !passwordData.new || !passwordData.confirm">
+                <i class="bi bi-check-circle me-2"></i>ACTUALIZAR CONTRASEÑA
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Botones de acción -->
+        <div class="action-buttons">
+          <button class="btn-cancel" (click)="cancelEdit()">
+            <i class="bi bi-x-circle me-2"></i>CANCELAR
+          </button>
+          <button class="btn-edit" (click)="enableEdit()" *ngIf="!isEditing">
+            <i class="bi bi-pencil me-2"></i>EDITAR INFORMACIÓN
+          </button>
+          <button class="btn-save" (click)="saveChanges()" *ngIf="isEditing">
+            <i class="bi bi-check-circle me-2"></i>GUARDAR CAMBIOS
+          </button>
+        </div>
+      </div>
+
+      <!-- COLUMNA DERECHA - Tarjeta de perfil -->
+      <div class="col-lg-4">
+        <div class="profile-card">
+          <div class="profile-avatar">
+            <i class="bi bi-person-circle"></i>
+          </div>
+          <h4 class="profile-name">{{ userData.fullName || userName || 'Cliente' }}</h4>
+          <div class="profile-links">
+            <a (click)="goToPerfil()" class="profile-link active">
+              <i class="bi bi-person"></i> MIS DATOS
+            </a>
+            <a (click)="goToPedidos()" class="profile-link">
+              <i class="bi bi-bag"></i> MIS PEDIDOS
+            </a>
+            <a (click)="goToReservasUsuario()" class="profile-link">
+              <i class="bi bi-calendar"></i> MIS RESERVAS
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-4 mb-4">
+        <h5>Visítanos en Huancayo</h5>
+        <p>Te esperamos en el corazón de la ciudad para brindarte una experiencia Nikkei inigualable. Reservas disponibles para almuerzos y cenas.</p>
+        <p class="address">Jr Ayacucho 464 - interior, Huancayo, Perú</p>
+      </div>
+      <div class="col-md-4 mb-4">
+        <h5>CONTACTO</h5>
+        <p>+51 972 516 519</p>
+        <p>harunikkeio@gmail.com</p>
+        <p>Lun-Sab: 1pm - 11pm</p>
+      </div>
+      <div class="col-md-4 mb-4">
+        <h5>Enlaces</h5>
+        <ul class="list-unstyled">
+          <li><a routerLink="/menu">HARU NIKKEI</a></li>
+          <li><a href="#">CONTÁCTANOS</a></li>
+          <li><a href="#">POLITICAS Y PRIVACIDAD</a></li>
+        </ul>
+      </div>
+    </div>
+    <hr>
+    <div class="text-center">
+      <p>&copy; {{ currentYear }} HARU Comida Fusión Nikkei - Huancayo. Todos los derechos reservados.</p>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,133 @@
+<div class="register-container">
+  <div class="row g-0 min-vh-100">
+    
+    <!-- Columna izquierda - IMAGEN -->
+    <div class="col-lg-6 d-none d-lg-flex bg-nikkei-register">
+      <div class="texto-imagen-register">
+        <h2>El alma de Huancayo,<br>la esencia de Japón.</h2>
+        <p>Disfruta de la fusión perfecta entre la tradición japonesa y la vibrante cultura peruana en un entorno diseñado para los sentidos.</p>
+      </div>
+    </div>
+
+    <!-- Columna derecha - FORMULARIO -->
+    <div class="col-lg-6 d-flex align-items-center justify-content-center p-4 p-lg-5" style="background-color: #111416;">
+      <div class="w-100" style="max-width: 500px;">
+        
+        <div class="text-center mb-4">
+          <h1 class="fw-bold" style="font-size: 2rem; color: #DA291C;">Crea tu cuenta</h1>
+          <p style="color: #E1E2E5; font-size: 0.9rem; opacity: 0.8;">Bienvenido a una experiencia gastronómica distinta.</p>
+        </div>
+
+        <form (ngSubmit)="onSubmit()">
+          
+          <!-- NUEVO CAMPO: DNI -->
+          <div class="mb-3">
+            <label class="form-label" style="color: #E1E2E5; font-weight: 600;">DNI</label>
+            <div class="input-icon-wrapper">
+              <i class="bi bi-card-text input-icon"></i>
+              <input 
+                type="text" 
+                class="form-control with-icon" 
+                style="background-color: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #E1E2E5; border-radius: 8px; padding: 12px 12px 12px 45px; width: 100%;"
+                [(ngModel)]="dni" 
+                name="dni" 
+                placeholder="71234567" 
+                required>
+            </div>
+          </div>
+
+          <!-- Campo NOMBRE COMPLETO -->
+          <div class="mb-3">
+            <label class="form-label" style="color: #E1E2E5; font-weight: 600;">NOMBRE COMPLETO</label>
+            <div class="input-icon-wrapper">
+              <i class="bi bi-person input-icon"></i>
+              <input 
+                type="text" 
+                class="form-control with-icon" 
+                style="background-color: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #E1E2E5; border-radius: 8px; padding: 12px 12px 12px 45px; width: 100%;"
+                [(ngModel)]="name" 
+                name="name" 
+                placeholder="Ej. Jhoan Sosa" 
+                required>
+            </div>
+          </div>
+
+          <!-- Fila de 2 columnas: CORREO + TELÉFONO -->
+          <div class="row mb-3">
+            <div class="col-md-6 mb-3 mb-md-0">
+              <label class="form-label" style="color: #E1E2E5; font-weight: 600;">CORREO ELECTRÓNICO</label>
+              <div class="input-icon-wrapper">
+                <i class="bi bi-envelope input-icon"></i>
+                <input 
+                  type="email" 
+                  class="form-control with-icon" 
+                  style="background-color: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #E1E2E5; border-radius: 8px; padding: 12px 12px 12px 45px; width: 100%;"
+                  [(ngModel)]="email" 
+                  name="email" 
+                  placeholder="correo@gmail.com" 
+                  required>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" style="color: #E1E2E5; font-weight: 600;">TELÉFONO</label>
+              <div class="input-icon-wrapper">
+                <i class="bi bi-telephone input-icon"></i>
+                <input 
+                  type="tel" 
+                  class="form-control with-icon" 
+                  style="background-color: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #E1E2E5; border-radius: 8px; padding: 12px 12px 12px 45px; width: 100%;"
+                  [(ngModel)]="phone" 
+                  name="phone" 
+                  placeholder="999999999" 
+                  required>
+              </div>
+            </div>
+          </div>
+
+          <!-- Campo CONTRASEÑA -->
+          <div class="mb-3">
+            <label class="form-label" style="color: #E1E2E5; font-weight: 600;">CONTRASEÑA</label>
+            <div class="input-icon-wrapper">
+              <i class="bi bi-lock input-icon"></i>
+              <input 
+                type="password" 
+                class="form-control with-icon" 
+                style="background-color: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #E1E2E5; border-radius: 8px; padding: 12px 12px 12px 45px; width: 100%;"
+                [(ngModel)]="password" 
+                name="password" 
+                placeholder="********" 
+                required>
+            </div>
+          </div>
+
+          <!-- Checkbox -->
+          <div class="form-check mb-4">
+            <input 
+              type="checkbox" 
+              class="form-check-input" 
+              style="background-color: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.3);"
+              [(ngModel)]="acceptTerms" 
+              name="acceptTerms" 
+              id="terms">
+            <label class="form-check-label" style="color: #E1E2E5; font-size: 0.85rem;" for="terms">
+              Acepto los términos de servicio y la política de privacidad de HARU Nikkei.
+            </label>
+          </div>
+
+          <button type="submit" class="btn btn-register w-100 mt-2" [disabled]="loading">
+            @if (loading) {
+              <span class="spinner-border spinner-border-sm me-2"></span>
+            }
+            CREAR CUENTA
+          </button>
+        </form>
+
+        <div class="text-center mt-4">
+          <span style="color: rgba(225,226,229,0.6);">¿Ya tienes cuenta? </span>
+          <a href="/login" style="color: #DA291C; text-decoration: none; font-weight: 600;">Iniciar sesión</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

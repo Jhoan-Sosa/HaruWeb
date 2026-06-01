@@ -1,0 +1,491 @@
+/* ========== NAVBAR (igual al menú) ========== */
+.navbar {
+  background-color: #1a1a1a !important;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+  padding: 15px 0;
+}
+
+/* Contenedor del navbar */
+.container-fluid {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+/* Logo HARU NIKKEI en ROJO - a la izquierda */
+.navbar-brand {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #DA291C !important;
+  letter-spacing: 1px;
+}
+
+.navbar-brand:hover {
+  color: #b82218 !important;
+}
+
+/* Menú centrado */
+.navbar-nav {
+  gap: 2rem;
+}
+
+.navbar-collapse {
+  flex-grow: 1;
+}
+
+/* Enlaces del menú */
+.nav-link {
+  color: #E1E2E5 !important;
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  padding: 8px 0 !important;
+  position: relative;
+  transition: color 0.3s ease;
+  cursor: pointer;
+}
+
+/* Línea roja debajo del enlace activo */
+.nav-link.active {
+  color: #DA291C !important;
+}
+
+.nav-link.active::after {
+  content: '';
+  position: absolute;
+  bottom: -5px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background-color: #DA291C;
+  border-radius: 2px;
+}
+
+.nav-link:hover {
+  color: #DA291C !important;
+}
+
+/* Botón de usuario (Mi Perfil) - a la derecha */
+.user-btn {
+  border-color: rgba(225,226,229,0.3);
+  color: #E1E2E5;
+  font-size: 0.85rem;
+  padding: 6px 16px;
+  border-radius: 30px;
+  transition: all 0.3s ease;
+  background-color: transparent;
+  white-space: nowrap;
+}
+
+.user-btn:hover {
+  border-color: #DA291C;
+  color: #DA291C;
+}
+
+/* Dropdown menu */
+.dropdown-menu {
+  background-color: #1e1e1e;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 10px;
+  margin-top: 10px;
+  min-width: 180px;
+}
+
+.dropdown-item {
+  color: #E1E2E5;
+  font-size: 0.85rem;
+  padding: 8px 20px;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.dropdown-item:hover {
+  background-color: rgba(218,41,28,0.2);
+  color: #DA291C;
+}
+
+.dropdown-divider {
+  border-color: rgba(255,255,255,0.1);
+}
+
+/* Flecha del dropdown */
+.dropdown-toggle::after {
+  display: inline-block;
+  margin-left: 8px;
+  vertical-align: middle;
+  content: "";
+  border-top: 4px solid;
+  border-right: 4px solid transparent;
+  border-left: 4px solid transparent;
+}
+
+/* ========== ICONO DEL CARRITO ========== */
+.cart-icon {
+  position: relative;
+  color: #DA291C !important;
+  font-size: 1.5rem;
+  text-decoration: none;
+  transition: color 0.3s;
+  display: flex;
+  align-items: center;
+  margin-right: 15px;
+}
+
+.cart-icon:hover {
+  color: #b82218 !important;
+}
+
+.cart-count {
+  position: absolute;
+  top: -8px;
+  right: -12px;
+  background-color: #DA291C;
+  color: white;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 50%;
+  min-width: 18px;
+  text-align: center;
+}
+
+/* ========== ORDER CONFIRMED SECTION (solo contenido) ========== */
+.order-confirmed-section {
+  background-color: #111416;
+  min-height: 100vh;
+  padding-top: 100px;
+  padding-bottom: 60px;
+}
+
+/* ========== CONFIRMED CARD ========== */
+.confirmed-card {
+  background-color: #1e1e1e;
+  border-radius: 15px;
+  padding: 35px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+
+.confirmed-icon {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.confirmed-icon i {
+  font-size: 4rem;
+  color: #28a745;
+}
+
+.confirmed-title {
+  color: #E1E2E5;
+  font-size: 1.8rem;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.confirmed-subtitle {
+  color: #8a8d91;
+  font-size: 0.9rem;
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+/* ========== INFO ROWS ========== */
+.info-row {
+  background-color: #2a2a2a;
+  border-radius: 12px;
+  padding: 15px 20px;
+  margin-bottom: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.info-row.highlight {
+  background-color: rgba(218, 41, 28, 0.15);
+  border: 1px solid rgba(218, 41, 28, 0.3);
+}
+
+.info-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #8a8d91;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.info-label i {
+  color: #DA291C;
+  font-size: 1.2rem;
+}
+
+.info-value {
+  color: #E1E2E5;
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-align: right;
+}
+
+.info-value strong {
+  color: #DA291C;
+  font-size: 1rem;
+}
+
+.info-note {
+  display: block;
+  font-size: 0.7rem;
+  color: #8a8d91;
+  font-weight: normal;
+  margin-top: 4px;
+}
+
+/* ========== ACTION BUTTONS ========== */
+.action-buttons {
+  display: flex;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.btn-red {
+  flex: 1;
+  background-color: #DA291C;
+  border: none;
+  border-radius: 30px;
+  color: white;
+  font-weight: 600;
+  font-size: 0.8rem;
+  letter-spacing: 0.5px;
+  padding: 12px 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-red:hover {
+  background-color: #b82218;
+  transform: translateY(-2px);
+}
+
+.btn-outline-red {
+  flex: 1;
+  background-color: transparent;
+  border: 1px solid #DA291C;
+  border-radius: 30px;
+  color: #DA291C;
+  font-weight: 600;
+  font-size: 0.8rem;
+  letter-spacing: 0.5px;
+  padding: 12px 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-outline-red:hover {
+  background-color: rgba(218, 41, 28, 0.2);
+  transform: translateY(-2px);
+}
+
+/* ========== SUMMARY CARD ========== */
+.summary-card {
+  background-color: #1e1e1e;
+  border-radius: 15px;
+  padding: 35px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+
+.summary-title {
+  color: #E1E2E5;
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-bottom: 25px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.summary-title i {
+  color: #DA291C;
+  font-size: 1.3rem;
+}
+
+/* ========== SUMMARY ITEMS ========== */
+.summary-items {
+  margin-bottom: 20px;
+}
+
+.summary-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.summary-item:last-child {
+  border-bottom: none;
+}
+
+.item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.item-name {
+  color: #E1E2E5;
+  font-weight: 500;
+  font-size: 0.95rem;
+}
+
+.item-quantity {
+  color: #8a8d91;
+  font-size: 0.7rem;
+}
+
+.item-price {
+  color: #E1E2E5;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.summary-divider {
+  border-color: rgba(255,255,255,0.1);
+  margin: 15px 0;
+}
+
+/* ========== SUMMARY TOTALS ========== */
+.summary-totals {
+  margin-top: 10px;
+}
+
+.total-line {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  color: #8a8d91;
+  font-size: 0.9rem;
+}
+
+.grand-total {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  color: #E1E2E5;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.grand-total span:last-child {
+  color: #DA291C;
+}
+
+/* ========== FOOTER (igual al menú) ========== */
+.footer {
+  background-color: #0a0c0e;
+  padding: 60px 0 30px;
+  border-top: 1px solid rgba(218, 41, 28, 0.2);
+}
+
+.footer h5 {
+  color: #DA291C;
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 20px;
+  letter-spacing: 1px;
+}
+
+.footer p, .footer li {
+  color: #8a8d91;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.footer a {
+  color: #8a8d91;
+  text-decoration: none;
+  transition: color 0.3s;
+}
+
+.footer a:hover {
+  color: #DA291C !important;
+}
+
+.footer hr {
+  background-color: #DA291C;
+  opacity: 0.2;
+  margin: 30px 0 20px;
+}
+
+.address {
+  color: #E1E2E5;
+  font-weight: 500;
+  margin-top: 10px;
+}
+
+/* ========== RESPONSIVE ========== */
+@media (max-width: 992px) {
+  .navbar-collapse {
+    flex-grow: 1;
+    margin-top: 15px;
+  }
+  
+  .navbar-nav {
+    gap: 1rem;
+    text-align: center;
+    padding: 15px 0;
+  }
+  
+  .dropdown-menu {
+    text-align: center;
+  }
+  
+  .ms-auto {
+    margin-top: 10px;
+  }
+  
+  .order-confirmed-section {
+    padding-top: 80px;
+  }
+}
+
+@media (max-width: 768px) {
+  .order-confirmed-section {
+    padding-top: 70px;
+  }
+  
+  .confirmed-card, .summary-card {
+    padding: 20px;
+  }
+  
+  .confirmed-title {
+    font-size: 1.4rem;
+  }
+  
+  .confirmed-icon i {
+    font-size: 3rem;
+  }
+  
+  .info-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .info-value {
+    text-align: left;
+    width: 100%;
+  }
+  
+  .action-buttons {
+    flex-direction: column;
+  }
+  
+  .footer {
+    text-align: center;
+  }
+}

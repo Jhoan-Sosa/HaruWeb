@@ -1,0 +1,214 @@
+<!-- Header / Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand fw-bold" routerLink="/menu">HARU NIKKEI</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav mx-auto">
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/menu" [class.active]="activeTab === 'menu'">Menu</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" [class.active]="activeTab === 'categorias'" (click)="scrollToCategories()">Categorías</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" [class.active]="activeTab === 'reservas'" (click)="goToReservas()">Reservas</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" [class.active]="activeTab === 'extras'" (click)="goToExtras()">Extras</a>
+        </li>
+      </ul>
+      <div class="dropdown ms-auto">
+        <button class="btn btn-outline-light dropdown-toggle user-btn" type="button" data-bs-toggle="dropdown">
+          <i class="bi bi-person-circle me-1"></i> {{ userName || 'Mi Perfil' }}
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><a class="dropdown-item" (click)="goToPerfil()"><i class="bi bi-person me-2"></i>Mi Perfil</a></li>
+          <li><a class="dropdown-item" (click)="goToPedidos()"><i class="bi bi-bag me-2"></i>Mis Pedidos</a></li>
+          <li><a class="dropdown-item" (click)="goToReservasUsuario()"><i class="bi bi-calendar me-2"></i>Mis Reservas</a>
+          </li>
+          <li>
+            <hr class="dropdown-divider">
+          </li>
+          <li><a class="dropdown-item text-danger" (click)="logout()"><i class="bi bi-box-arrow-right me-2"></i>Cerrar
+              Sesión</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Banner de la categoría -->
+<section class="category-banner">
+  <div class="container">
+    <div class="banner-content">
+      <h2>FERMENTACIONES PREMIUM</h2>
+      <h1>KIMCHI Y BANCHAN</h1>
+      <p>Fermentación artesanal de 21 días. El alma de la mesa coreana en cada acompañamiento</p>
+    </div>
+  </div>
+</section>
+
+<!-- Lista de productos en TARJETAS -->
+<section class="productos-section">
+  <div class="container">
+    <div class="productos-grid">
+      
+      <!-- Kimchi Clásico -->
+      <div class="producto-card" (click)="verDetalle('kimchi-clasico')">
+        <div class="producto-imagen">
+          <img src="https://raw.githubusercontent.com/Jhoan-Sosa/Imagenes-HaruNikkeiaApp/main/images/CATEGORIAS/KIMCHI%20Y%20BANCHAN/KimchiClasico_1.jpg" alt="Kimchi Clásico">
+        </div>
+        <div class="producto-info">
+          <h3>Kimchi Clásico</h3>
+          <div class="etiquetas">
+          </div>
+          <p class="producto-descripcion">Fermentación de 21 días con nabo, jengibre y pasta artesanal de chiles coreanos. El alma de nuestra cocina.</p>
+          <div class="producto-footer">
+            <span class="producto-precio">S/ 18.00</span>
+            <button class="btn-agregar" (click)="$event.stopPropagation(); agregarAlCarrito('Kimchi Clásico', 18)">AÑADIR</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kkakdugi (daikon) -->
+      <div class="producto-card" (click)="verDetalle('kkakdugi')">
+        <div class="producto-imagen">
+          <img src="https://raw.githubusercontent.com/Jhoan-Sosa/Imagenes-HaruNikkeiaApp/main/images/CATEGORIAS/KIMCHI%20Y%20BANCHAN/Kkakdugi_2.jpg" alt="Kkakdugi">
+        </div>
+        <div class="producto-info">
+          <h3>Kkakdugi (Daikon)</h3>
+          <p class="producto-descripcion">Cubos de nabo daikon crujientes, fermentados con notas cítricas y picantes.</p>
+          <div class="producto-footer">
+            <span class="producto-precio">S/ 15.00</span>
+            <button class="btn-agregar" (click)="$event.stopPropagation(); agregarAlCarrito('Kkakdugi', 15)">AÑADIR</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Oi Sobagi (cucumber) -->
+      <div class="producto-card" (click)="verDetalle('oi-sobagi')">
+        <div class="producto-imagen">
+          <img src="https://raw.githubusercontent.com/Jhoan-Sosa/Imagenes-HaruNikkeiaApp/main/images/CATEGORIAS/KIMCHI%20Y%20BANCHAN/OiSobagi_3.jpg" alt="Oi Sobagi">
+        </div>
+        <div class="producto-info">
+          <h3>Oi Sobagi (cucumber)</h3>
+          <p class="producto-descripcion">Pepino japonés relleno de cebollín y especias coreanas. Refrescante y picante.</p>
+          <div class="producto-footer">
+            <span class="producto-precio">S/ 16.00</span>
+            <button class="btn-agregar" (click)="$event.stopPropagation(); agregarAlCarrito('Oi Sobagi', 16)">AÑADIR</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gamja Jorim -->
+      <div class="producto-card" (click)="verDetalle('gamja-jorim')">
+        <div class="producto-imagen">
+          <img src="https://raw.githubusercontent.com/Jhoan-Sosa/Imagenes-HaruNikkeiaApp/main/images/CATEGORIAS/KIMCHI%20Y%20BANCHAN/GamjaJorim_4.webp" alt="Gamja Jorim">
+        </div>
+        <div class="producto-info">
+          <h3>Gamja Jorim</h3>
+          <p class="producto-descripcion">Papas caramelizadas con salsa de soja, ajo y jarabe de arroz</p>
+          <div class="producto-footer">
+            <span class="producto-precio">S/ 16.00</span>
+            <button class="btn-agregar" (click)="$event.stopPropagation(); agregarAlCarrito('Gamja Jorim', 16)">AÑADIR</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Namul Mix -->
+      <div class="producto-card" (click)="verDetalle('namul-mix')">
+        <div class="producto-imagen">
+          <img src="https://raw.githubusercontent.com/Jhoan-Sosa/Imagenes-HaruNikkeiaApp/main/images/CATEGORIAS/KIMCHI%20Y%20BANCHAN/NamulMix_5.jpg" alt="Namul Mix">
+        </div>
+        <div class="producto-info">
+          <h3>Namul Mix</h3>
+          <p class="producto-descripcion">Mix de vegetales al vapor sazonados con aceite de sésamo y ajo tostado</p>
+          <div class="producto-footer">
+            <span class="producto-precio">S/ 22.00</span>
+            <button class="btn-agregar" (click)="$event.stopPropagation(); agregarAlCarrito('Namul Mix', 22)">AÑADIR</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kongnamul (Brotes de soja) -->
+      <div class="producto-card" (click)="verDetalle('kongnamul')">
+        <div class="producto-imagen">
+          <img src="https://raw.githubusercontent.com/Jhoan-Sosa/Imagenes-HaruNikkeiaApp/main/images/CATEGORIAS/KIMCHI%20Y%20BANCHAN/Kongnamul_6.jpg" alt="Kongnamul">
+        </div>
+        <div class="producto-info">
+          <h3>Kongnamul (Brotes de soja)</h3>
+          <p class="producto-descripcion">Brotes de soja frescos con aceite de sésamo, ajo y cebolla verde</p>
+          <div class="producto-footer">
+            <span class="producto-precio">S/ 12.00</span>
+            <button class="btn-agregar" (click)="$event.stopPropagation(); agregarAlCarrito('Kongnamul', 12)">AÑADIR</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Jangajji (Encurtidos) -->
+      <div class="producto-card" (click)="verDetalle('jangajji')">
+        <div class="producto-imagen">
+          <img src="https://raw.githubusercontent.com/Jhoan-Sosa/Imagenes-HaruNikkeiaApp/main/images/CATEGORIAS/KIMCHI%20Y%20BANCHAN/Jangajji_7.jpg" alt="Jangajji">
+        </div>
+        <div class="producto-info">
+          <h3>Jangajji (Encurtidos)</h3>
+          <p class="producto-descripcion">Verduras encurtidas en salsa de soja (rábano, cebolla, chiles)</p>
+          <div class="producto-footer">
+            <span class="producto-precio">S/ 15.00</span>
+            <button class="btn-agregar" (click)="$event.stopPropagation(); agregarAlCarrito('Jangajji', 15)">AÑADIR</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gyeran Jim (Huevo al vapor) -->
+      <div class="producto-card" (click)="verDetalle('gyeran-jim')">
+        <div class="producto-imagen">
+          <img src="https://raw.githubusercontent.com/Jhoan-Sosa/Imagenes-HaruNikkeiaApp/main/images/CATEGORIAS/KIMCHI%20Y%20BANCHAN/GyeranJim_8.avif" alt="Gyeran Jim">
+        </div>
+        <div class="producto-info">
+          <h3>Gyeran Jim (Huevo al vapor)</h3>
+          <p class="producto-descripcion">Huevo coreano al vapor, suave y esponjoso, acompañado con cebolla verde</p>
+          <div class="producto-footer">
+            <span class="producto-precio">S/ 18.00</span>
+            <button class="btn-agregar" (click)="$event.stopPropagation(); agregarAlCarrito('Gyeran Jim', 18)">AÑADIR</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-4 mb-4">
+        <h5>Visítanos en Huancayo</h5>
+        <p>Te esperamos en el corazón de la ciudad para brindarte una experiencia Nikkei inigualable. Reservas disponibles para almuerzos y cenas.</p>
+        <p class="address">Jr Ayacucho 464 - interior, Huancayo, Perú</p>
+      </div>
+      <div class="col-md-4 mb-4">
+        <h5>CONTACTO</h5>
+        <p>+51 972 516 519</p>
+        <p>harunikkeio@gmail.com</p>
+        <p>Lun-Sab: 1pm - 11pm</p>
+      </div>
+      <div class="col-md-4 mb-4">
+        <h5>Enlaces</h5>
+        <ul class="list-unstyled">
+          <li><a href="#">HARU NIKKEI</a></li>
+          <li><a href="#">CONTÁCTANOS</a></li>
+          <li><a href="#">POLITICAS Y PRIVACIDAD</a></li>
+        </ul>
+      </div>
+    </div>
+    <hr>
+    <div class="text-center">
+      <p>&copy; {{ currentYear }} HARU Comida Fusión Nikkei - Huancayo. Todos los derechos reservados.</p>
+    </div>
+  </div>
+</footer>

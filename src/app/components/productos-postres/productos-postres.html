@@ -1,0 +1,202 @@
+<!-- Header / Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand fw-bold" routerLink="/menu">HARU NIKKEI</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav mx-auto">
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/menu" [class.active]="activeTab === 'menu'">Menu</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" [class.active]="activeTab === 'categorias'" (click)="scrollToCategories()">Categorías</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" [class.active]="activeTab === 'reservas'" (click)="goToReservas()">Reservas</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" [class.active]="activeTab === 'extras'" (click)="goToExtras()">Extras</a>
+        </li>
+      </ul>
+      <div class="dropdown ms-auto">
+        <button class="btn btn-outline-light dropdown-toggle user-btn" type="button" data-bs-toggle="dropdown">
+          <i class="bi bi-person-circle me-1"></i> {{ userName || 'Mi Perfil' }}
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><a class="dropdown-item" (click)="goToPerfil()"><i class="bi bi-person me-2"></i>Mi Perfil</a></li>
+          <li><a class="dropdown-item" (click)="goToPedidos()"><i class="bi bi-bag me-2"></i>Mis Pedidos</a></li>
+          <li><a class="dropdown-item" (click)="goToReservasUsuario()"><i class="bi bi-calendar me-2"></i>Mis Reservas</a>
+          </li>
+          <li>
+            <hr class="dropdown-divider">
+          </li>
+          <li><a class="dropdown-item text-danger" (click)="logout()"><i class="bi bi-box-arrow-right me-2"></i>Cerrar
+              Sesión</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Banner de la categoría -->
+<section class="category-banner">
+  <div class="container">
+    <div class="banner-content">
+      <h2>POSTRES NIKKEI</h2>
+      <h1>POSTRES</h1>
+      <p>Descubre el final perfecto para tu experiencia HARU. Una selección artesanal de dulces que fusionan la delicadeza japonesa con texturas innovadoras.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Lista de productos en TARJETAS -->
+<section class="productos-section">
+  <div class="container">
+    <div class="productos-grid">
+      
+      <!-- Bingsu de Mango -->
+      <div class="producto-card" (click)="verDetalle('bingsu-mango')">
+        <div class="producto-imagen">
+          <img src="https://raw.githubusercontent.com/Jhoan-Sosa/Imagenes-HaruNikkeiaApp/main/images/CATEGORIAS/POSTRES/BingsuDeMango_1.jpg" alt="Bingsu de Mango">
+        </div>
+        <div class="producto-info">
+          <h3>Bingsu de Mango</h3>
+          <div class="etiquetas">
+            <span class="etiqueta">SIGNATURE</span>
+          </div>
+          <p class="producto-descripcion">Hielo raspado con leche condensada y mango fresco.</p>
+          <div class="producto-footer">
+            <span class="producto-precio">S/ 22.00</span>
+            <button class="btn-agregar" (click)="$event.stopPropagation(); agregarAlCarrito('Bingsu de Mango', 22)">AÑADIR</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bingsu de Fresa -->
+      <div class="producto-card" (click)="verDetalle('bingsu-fresa')">
+        <div class="producto-imagen">
+          <img src="https://raw.githubusercontent.com/Jhoan-Sosa/Imagenes-HaruNikkeiaApp/main/images/CATEGORIAS/POSTRES/BingsuDeFresa_2.avif" alt="Bingsu de Fresa">
+        </div>
+        <div class="producto-info">
+          <h3>Bingsu de Fresa</h3>
+          <div class="etiquetas">
+            <span class="etiqueta">SIGNATURE</span>
+          </div>
+          <p class="producto-descripcion">Hielo raspado con leche condensada, fresas frescas y jarabe.</p>
+          <div class="producto-footer">
+            <span class="producto-precio">S/ 22.00</span>
+            <button class="btn-agregar" (click)="$event.stopPropagation(); agregarAlCarrito('Bingsu de Fresa', 22)">AÑADIR</button>
+          </div>
+        </div>
+      </div>
+
+    <!-- Helado de Soja (Menta) -->
+    <div class="producto-card" (click)="verDetalle('helado-soja')">
+        <div class="producto-imagen">
+            <img src="https://raw.githubusercontent.com/Jhoan-Sosa/Imagenes-HaruNikkeiaApp/main/images/CATEGORIAS/POSTRES/HeladoDeSoja_3.avif"
+                alt="Helado de Soja">
+        </div>
+        <div class="producto-info">
+            <h3>Helado de Soja (Menta)</h3>
+            <div class="etiquetas">
+                <span class="etiqueta">SIGNATURE</span>
+                <span class="etiqueta">VEGAN</span>
+            </div>
+            <p class="producto-descripcion">Helado cremoso de soja coreana con polvo de soja tostada.</p>
+            <div class="producto-footer">
+                <span class="producto-precio">S/ 18.00</span>
+                <button class="btn-agregar"
+                    (click)="$event.stopPropagation(); agregarAlCarrito('Helado de Soja (Menta)', 18)">AÑADIR</button>
+            </div>
+        </div>
+    </div>
+
+      <!-- Hotteok -->
+      <div class="producto-card" (click)="verDetalle('hotteok')">
+        <div class="producto-imagen">
+          <img src="https://raw.githubusercontent.com/Jhoan-Sosa/Imagenes-HaruNikkeiaApp/main/images/CATEGORIAS/POSTRES/Hoteok_4.webp" alt="Hotteok">
+        </div>
+        <div class="producto-info">
+          <h3>Hotteok</h3>
+          <div class="etiquetas">
+          </div>
+          <p class="producto-descripcion">Panqueque dulce coreano relleno de canela, azúcar morena y nueces.</p>
+          <div class="producto-footer">
+            <span class="producto-precio">S/ 15.00</span>
+            <button class="btn-agregar" (click)="$event.stopPropagation(); agregarAlCarrito('Hotteok', 15)">AÑADIR</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Patbingsu -->
+      <div class="producto-card" (click)="verDetalle('patbingsu')">
+        <div class="producto-imagen">
+          <img src="https://raw.githubusercontent.com/Jhoan-Sosa/Imagenes-HaruNikkeiaApp/main/images/CATEGORIAS/POSTRES/Patbingsu_5.jpg" alt="Patbingsu">
+        </div>
+        <div class="producto-info">
+          <h3>Patbingsu</h3>
+          <div class="etiquetas">
+            <span class="etiqueta">SIGNATURE</span>
+          </div>
+          <p class="producto-descripcion">Hielo raspado con frijol rojo dulce, mochi y polvo de soja.</p>
+          <div class="producto-footer">
+            <span class="producto-precio">S/ 20.00</span>
+            <button class="btn-agregar" (click)="$event.stopPropagation(); agregarAlCarrito('Patbingsu', 20)">AÑADIR</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mochi de Matcha -->
+      <div class="producto-card" (click)="verDetalle('mochi-matcha')">
+        <div class="producto-imagen">
+          <img src="https://raw.githubusercontent.com/Jhoan-Sosa/Imagenes-HaruNikkeiaApp/main/images/CATEGORIAS/POSTRES/MochiDeMatcha_6.jpg" alt="Mochi de Matcha">
+        </div>
+        <div class="producto-info">
+          <h3>Mochi de Matcha</h3>
+          <div class="etiquetas">
+            <span class="etiqueta">SIGNATURE</span>
+          </div>
+          <p class="producto-descripcion">Pastelito de arroz glutinoso con pasta de frijol rojo y matcha.</p>
+          <div class="producto-footer">
+            <span class="producto-precio">S/ 16.00</span>
+            <button class="btn-agregar" (click)="$event.stopPropagation(); agregarAlCarrito('Mochi de Matcha', 16)">AÑADIR</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-4 mb-4">
+        <h5>Visítanos en Huancayo</h5>
+        <p>Te esperamos en el corazón de la ciudad para brindarte una experiencia Nikkei inigualable. Reservas disponibles para almuerzos y cenas.</p>
+        <p class="address">Jr Ayacucho 464 - interior, Huancayo, Perú</p>
+      </div>
+      <div class="col-md-4 mb-4">
+        <h5>CONTACTO</h5>
+        <p>+51 972 516 519</p>
+        <p>harunikkeio@gmail.com</p>
+        <p>Lun-Sab: 1pm - 11pm</p>
+      </div>
+      <div class="col-md-4 mb-4">
+        <h5>Enlaces</h5>
+        <ul class="list-unstyled">
+          <li><a href="#">HARU NIKKEI</a></li>
+          <li><a href="#">CONTÁCTANOS</a></li>
+          <li><a href="#">POLITICAS Y PRIVACIDAD</a></li>
+        </ul>
+      </div>
+    </div>
+    <hr>
+    <div class="text-center">
+      <p>&copy; {{ currentYear }} HARU Comida Fusión Nikkei - Huancayo. Todos los derechos reservados.</p>
+    </div>
+  </div>
+</footer>

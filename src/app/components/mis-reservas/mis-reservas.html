@@ -1,0 +1,176 @@
+<!-- Header / Navbar (EXACTAMENTE IGUAL AL MENÚ) -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+    <div class="container-fluid px-4">
+        <a class="navbar-brand fw-bold" routerLink="/menu">HARU NIKKEI</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav mx-auto">
+                <li class="nav-item">
+                    <a class="nav-link" routerLink="/menu">Menú</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" (click)="scrollToCategories()">Categorías</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" (click)="goToReservas()">Reservas</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" (click)="goToExtras()">Extras</a>
+                </li>
+            </ul>
+
+            <!-- Icono del Carrito -->
+            <a routerLink="/cart" class="cart-icon me-3">
+                <i class="bi bi-cart3"></i>
+                <span class="cart-count" *ngIf="cartItemCount > 0">{{ cartItemCount }}</span>
+            </a>
+
+            <!-- Mi Perfil -->
+            <div class="dropdown ms-auto">
+                <button class="btn btn-outline-light dropdown-toggle user-btn" type="button" data-bs-toggle="dropdown">
+                    <i class="bi bi-person-circle me-1"></i> {{ userName || 'Mi Perfil' }}
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" (click)="goToPerfil()"><i class="bi bi-person me-2"></i>Mi Perfil</a>
+                    </li>
+                    <li><a class="dropdown-item" (click)="goToPedidos()"><i class="bi bi-bag me-2"></i>Mis Pedidos</a>
+                    </li>
+                    <li><a class="dropdown-item" (click)="goToReservasUsuario()"><i class="bi bi-calendar me-2"></i>Mis
+                            Reservas</a></li>
+                    <li>
+                        <hr class="dropdown-divider">
+                    </li>
+                    <li><a class="dropdown-item text-danger" (click)="logout()"><i
+                                class="bi bi-box-arrow-right me-2"></i>Cerrar Sesión</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- ========== MIS RESERVAS SECTION ========== -->
+<section class="mis-reservas-section">
+    <div class="container py-5">
+        <div class="row g-4">
+            <!-- COLUMNA IZQUIERDA - Lista de reservas -->
+            <div class="col-lg-8">
+                <div class="mis-reservas-header mb-4">
+                    <h1 class="mis-reservas-title">Mis Reservas</h1>
+                    <p class="mis-reservas-subtitle">Gestiona y revisa tus reservas en Haru Nikkei.</p>
+                    <div class="divider-left"></div>
+                </div>
+
+                <!-- Cargando -->
+                <div *ngIf="cargando" class="text-center py-5">
+                    <div class="spinner-border text-danger" role="status">
+                        <span class="visually-hidden">Cargando...</span>
+                    </div>
+                </div>
+
+                <!-- No hay reservas -->
+                <div *ngIf="!cargando && reservas.length === 0" class="empty-reservas">
+                    <i class="bi bi-calendar-x"></i>
+                    <p>No tienes reservas realizadas</p>
+                    <button class="btn-reservar-ahora" (click)="volverAReservar()">Reservar ahora</button>
+                </div>
+
+                <!-- Lista de reservas con SCROLL -->
+                <div *ngIf="!cargando && reservas.length > 0" class="reservas-scroll">
+                    <div *ngFor="let reserva of reservas" class="reserva-card">
+                        <div class="reserva-header">
+                            <div>
+                                <span class="reserva-number">{{ reserva.id }}</span>
+                                <span class="reserva-date">Reservado el {{ reserva.createdAt | date:'dd/MM/yyyy' }}</span>
+                            </div>
+                            <div class="reserva-status" [class]="getStatusClass(reserva.estado)">
+                                <i class="bi" [class]="getStatusIcon(reserva.estado)"></i>
+                                {{ getStatusText(reserva.estado) }}
+                            </div>
+                        </div>
+
+                        <div class="reserva-details">
+                            <div class="detail-item">
+                                <i class="bi bi-calendar-event"></i>
+                                <span>{{ reserva.fecha }} - {{ reserva.hora }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <i class="bi bi-grid-3x3-gap-fill"></i>
+                                <span>{{ getMesaInfo(reserva.mesaId) }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <i class="bi bi-people"></i>
+                                <span>{{ reserva.personas }} {{ reserva.personas === 1 ? 'persona' : 'personas' }}</span>
+                            </div>
+                        </div>
+
+                        <div class="reserva-notas" *ngIf="reserva.notas">
+                            <i class="bi bi-pencil-square"></i>
+                            <span>{{ reserva.notas }}</span>
+                        </div>
+
+                        <div class="reserva-footer" *ngIf="reserva.estado === 'pendiente'">
+                            <button class="btn-cancelar-reserva" (click)="cancelarReserva(reserva)">
+                                <i class="bi bi-x-circle me-2"></i>CANCELAR RESERVA
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLUMNA DERECHA - Perfil card -->
+            <div class="col-lg-4">
+                <div class="profile-card">
+                    <div class="profile-avatar">
+                        <i class="bi bi-person-circle"></i>
+                    </div>
+                    <h4 class="profile-name">{{ userData.fullName || userName || 'Cliente' }}</h4>
+                    <div class="profile-links">
+                        <a (click)="goToPerfil()" class="profile-link">
+                            <i class="bi bi-person"></i> MIS DATOS
+                        </a>
+                        <a (click)="goToPedidos()" class="profile-link">
+                            <i class="bi bi-bag"></i> MIS PEDIDOS
+                        </a>
+                        <a (click)="goToReservasUsuario()" class="profile-link active">
+                            <i class="bi bi-calendar"></i> MIS RESERVAS
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer (EXACTAMENTE IGUAL AL MENÚ) -->
+<footer class="footer">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <h5>Visítanos en Huancayo</h5>
+                <p>Te esperamos en el corazón de la ciudad para brindarte una experiencia Nikkei inigualable. Reservas
+                    disponibles para almuerzos y cenas.</p>
+                <p class="address">Jr Ayacucho 464 - interior, Huancayo, Perú</p>
+            </div>
+            <div class="col-md-4 mb-4">
+                <h5>CONTACTO</h5>
+                <p>+51 972 516 519</p>
+                <p>harunikkeio@gmail.com</p>
+                <p>Lun-Sab: 1pm - 11pm</p>
+            </div>
+            <div class="col-md-4 mb-4">
+                <h5>Enlaces</h5>
+                <ul class="list-unstyled">
+                    <li><a routerLink="/menu">HARU NIKKEI</a></li>
+                    <li><a href="#">CONTÁCTANOS</a></li>
+                    <li><a href="#">POLITICAS Y PRIVACIDAD</a></li>
+                </ul>
+            </div>
+        </div>
+        <hr>
+        <div class="text-center">
+            <p>&copy; {{ currentYear }} HARU Comida Fusión Nikkei - Huancayo. Todos los derechos reservados.</p>
+        </div>
+    </div>
+</footer>

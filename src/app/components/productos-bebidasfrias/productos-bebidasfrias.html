@@ -1,0 +1,182 @@
+<!-- Header / Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand fw-bold" routerLink="/menu">HARU NIKKEI</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav mx-auto">
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/menu" [class.active]="activeTab === 'menu'">Menu</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" [class.active]="activeTab === 'categorias'" (click)="scrollToCategories()">Categorías</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" [class.active]="activeTab === 'reservas'" (click)="goToReservas()">Reservas</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" [class.active]="activeTab === 'extras'" (click)="goToExtras()">Extras</a>
+        </li>
+      </ul>
+      <div class="dropdown ms-auto">
+        <button class="btn btn-outline-light dropdown-toggle user-btn" type="button" data-bs-toggle="dropdown">
+          <i class="bi bi-person-circle me-1"></i> {{ userName || 'Mi Perfil' }}
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><a class="dropdown-item" (click)="goToPerfil()"><i class="bi bi-person me-2"></i>Mi Perfil</a></li>
+          <li><a class="dropdown-item" (click)="goToPedidos()"><i class="bi bi-bag me-2"></i>Mis Pedidos</a></li>
+          <li><a class="dropdown-item" (click)="goToReservasUsuario()"><i class="bi bi-calendar me-2"></i>Mis Reservas</a>
+          </li>
+          <li>
+            <hr class="dropdown-divider">
+          </li>
+          <li><a class="dropdown-item text-danger" (click)="logout()"><i class="bi bi-box-arrow-right me-2"></i>Cerrar
+              Sesión</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Banner de la categoría -->
+<section class="category-banner">
+  <div class="container">
+    <div class="banner-content">
+      <h2>REFRESCOS COREANOS Y TRADICIONALES</h2>
+      <h1>BEBIDAS FRÍAS</h1>
+      <p>Una selección refrescante de bebidas tradicionales coreanas y fusiones contemporáneas, elaboradas con ingredientes premium para acompañar perfectamente tu experiencia Nikkei.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Lista de productos en TARJETAS -->
+<section class="productos-section">
+  <div class="container">
+    <div class="productos-grid">
+      
+      <!-- Sujeonggwa -->
+      <div class="producto-card" (click)="verDetalle('sujeonggwa')">
+        <div class="producto-imagen">
+          <img src="https://github.com/Jhoan-Sosa/Imagenes-HaruNikkeiaApp/raw/main/images/CATEGORIAS/BEBIDAS%20FR%C3%8DAS/Sujeonggwa_1.jpg" alt="Sujeonggwa">
+        </div>
+        <div class="producto-info">
+          <h3>Sujeonggwa</h3>
+          <p class="producto-descripcion">Ponche de caqui y canela servido frío.</p>
+          <div class="producto-footer">
+            <span class="producto-precio">S/ 12.00</span>
+            <button class="btn-agregar" (click)="$event.stopPropagation(); agregarAlCarrito('Sujeonggwa', 12)">AÑADIR</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Jugo de Naranja Natural -->
+      <div class="producto-card" (click)="verDetalle('jugo-naranja')">
+        <div class="producto-imagen">
+          <img src="https://github.com/Jhoan-Sosa/Imagenes-HaruNikkeiaApp/raw/main/images/CATEGORIAS/BEBIDAS%20FR%C3%8DAS/JugoDeNaranjaNatural_2.jpg" alt="Jugo de Naranja Natural">
+        </div>
+        <div class="producto-info">
+          <h3>Jugo de Naranja Natural</h3>
+          <p class="producto-descripcion">Jugo exprimido de naranja.</p>
+          <div class="producto-footer">
+            <span class="producto-precio">S/ 10.00</span>
+            <button class="btn-agregar" (click)="$event.stopPropagation(); agregarAlCarrito('Jugo de Naranja Natural', 10)">AÑADIR</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Té Helado de Cebada -->
+      <div class="producto-card" (click)="verDetalle('te-cebada')">
+        <div class="producto-imagen">
+          <img src="https://github.com/Jhoan-Sosa/Imagenes-HaruNikkeiaApp/raw/main/images/CATEGORIAS/BEBIDAS%20FR%C3%8DAS/T%C3%A9HeladoDeCebada_3.jpg" alt="Té Helado de Cebada">
+        </div>
+        <div class="producto-info">
+          <h3>Té Helado de Cebada</h3>
+          <p class="producto-descripcion">Té de cebada coreano servido frío.</p>
+          <div class="producto-footer">
+            <span class="producto-precio">S/ 8.00</span>
+            <button class="btn-agregar" (click)="$event.stopPropagation(); agregarAlCarrito('Té Helado de Cebada', 8)">AÑADIR</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Coca Cola -->
+      <div class="producto-card" (click)="verDetalle('coca-cola')">
+        <div class="producto-imagen">
+          <img src="https://github.com/Jhoan-Sosa/Imagenes-HaruNikkeiaApp/raw/main/images/CATEGORIAS/BEBIDAS%20FR%C3%8DAS/CocaCola_4.jpg" alt="Coca Cola">
+        </div>
+        <div class="producto-info">
+          <h3>Coca Cola</h3>
+          <p class="producto-descripcion">Refresco Coca Cola (355ml).</p>
+          <div class="producto-footer">
+            <span class="producto-precio">S/ 6.00</span>
+            <button class="btn-agregar" (click)="$event.stopPropagation(); agregarAlCarrito('Coca Cola', 6)">AÑADIR</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inca Kola -->
+      <div class="producto-card" (click)="verDetalle('inca-kola')">
+        <div class="producto-imagen">
+          <img src="https://github.com/Jhoan-Sosa/Imagenes-HaruNikkeiaApp/raw/main/images/CATEGORIAS/BEBIDAS%20FR%C3%8DAS/InkaCola_5.avif" alt="Inca Kola">
+        </div>
+        <div class="producto-info">
+          <h3>Inca Kola</h3>
+          <p class="producto-descripcion">Refresco Inca Kola (355ml). El sabor del Perú.</p>
+          <div class="producto-footer">
+            <span class="producto-precio">S/ 6.00</span>
+            <button class="btn-agregar" (click)="$event.stopPropagation(); agregarAlCarrito('Inca Kola', 6)">AÑADIR</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Limonada de Yuzu -->
+      <div class="producto-card" (click)="verDetalle('limonada-yuzu')">
+        <div class="producto-imagen">
+          <img src="https://github.com/Jhoan-Sosa/Imagenes-HaruNikkeiaApp/raw/main/images/CATEGORIAS/BEBIDAS%20FR%C3%8DAS/LimonadaDeYuzu_6.png" alt="Limonada de Yuzu">
+        </div>
+        <div class="producto-info">
+          <h3>Limonada de Yuzu</h3>
+          <p class="producto-descripcion">Limonada con cítrico japonés yuzu.</p>
+          <div class="producto-footer">
+            <span class="producto-precio">S/ 12.00</span>
+            <button class="btn-agregar" (click)="$event.stopPropagation(); agregarAlCarrito('Limonada de Yuzu', 12)">AÑADIR</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-4 mb-4">
+        <h5>Visítanos en Huancayo</h5>
+        <p>Te esperamos en el corazón de la ciudad para brindarte una experiencia Nikkei inigualable. Reservas disponibles para almuerzos y cenas.</p>
+        <p class="address">Jr Ayacucho 464 - interior, Huancayo, Perú</p>
+      </div>
+      <div class="col-md-4 mb-4">
+        <h5>CONTACTO</h5>
+        <p>+51 972 516 519</p>
+        <p>harunikkeio@gmail.com</p>
+        <p>Lun-Sab: 1pm - 11pm</p>
+      </div>
+      <div class="col-md-4 mb-4">
+        <h5>Enlaces</h5>
+        <ul class="list-unstyled">
+          <li><a href="#">HARU NIKKEI</a></li>
+          <li><a href="#">CONTÁCTANOS</a></li>
+          <li><a href="#">POLITICAS Y PRIVACIDAD</a></li>
+        </ul>
+      </div>
+    </div>
+    <hr>
+    <div class="text-center">
+      <p>&copy; {{ currentYear }} HARU Comida Fusión Nikkei - Huancayo. Todos los derechos reservados.</p>
+    </div>
+  </div>
+</footer>

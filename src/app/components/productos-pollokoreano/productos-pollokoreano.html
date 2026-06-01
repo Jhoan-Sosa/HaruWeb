@@ -1,0 +1,188 @@
+<!-- Header / Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand fw-bold" routerLink="/menu">HARU NIKKEI</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav mx-auto">
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/menu" [class.active]="activeTab === 'menu'">Menu</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" [class.active]="activeTab === 'categorias'" (click)="scrollToCategories()">Categorías</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" [class.active]="activeTab === 'reservas'" (click)="goToReservas()">Reservas</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" [class.active]="activeTab === 'extras'" (click)="goToExtras()">Extras</a>
+        </li>
+      </ul>
+      <div class="dropdown ms-auto">
+        <button class="btn btn-outline-light dropdown-toggle user-btn" type="button" data-bs-toggle="dropdown">
+          <i class="bi bi-person-circle me-1"></i> {{ userName || 'Mi Perfil' }}
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><a class="dropdown-item" (click)="goToPerfil()"><i class="bi bi-person me-2"></i>Mi Perfil</a></li>
+          <li><a class="dropdown-item" (click)="goToPedidos()"><i class="bi bi-bag me-2"></i>Mis Pedidos</a></li>
+          <li><a class="dropdown-item" (click)="goToReservasUsuario()"><i class="bi bi-calendar me-2"></i>Mis Reservas</a>
+          </li>
+          <li>
+            <hr class="dropdown-divider">
+          </li>
+          <li><a class="dropdown-item text-danger" (click)="logout()"><i class="bi bi-box-arrow-right me-2"></i>Cerrar
+              Sesión</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Banner de la categoría -->
+<section class="category-banner">
+  <div class="container">
+    <div class="banner-content">
+      <h2>POLLO FRITO COREANO</h2>
+      <h1>POLLO KOREANO</h1>
+      <p>Descubre el crujiente perfecto con nuestras recetas tradicionales coreanas, marinadas con salsas artesanales y técnicas de doble fritura.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Lista de productos en TARJETAS -->
+<section class="productos-section">
+  <div class="container">
+    <div class="productos-grid">
+      
+      <!-- Pollo Coreano -->
+      <div class="producto-card" (click)="verDetalle('pollo-coreano')">
+        <div class="producto-imagen">
+          <img src="https://raw.githubusercontent.com/Jhoan-Sosa/Imagenes-HaruNikkeiaApp/main/images/CATEGORIAS/POLLO%20KOREANO/PolloFritoOriginal_1.jpg" alt="Pollo Coreano">
+        </div>
+        <div class="producto-info">
+          <h3>Pollo Coreano</h3>
+          <p class="producto-descripcion">Pollo frito extra crujiente sin salsa (doble fritura).</p>
+          <div class="producto-footer">
+            <span class="producto-precio">S/ 36.00</span>
+            <button class="btn-agregar" (click)="$event.stopPropagation(); agregarAlCarrito('Pollo Coreano', 36)">AÑADIR</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pollo Yangnyeom -->
+      <div class="producto-card" (click)="verDetalle('pollo-yangnyeom')">
+        <div class="producto-imagen">
+          <img src="https://raw.githubusercontent.com/Jhoan-Sosa/Imagenes-HaruNikkeiaApp/main/images/CATEGORIAS/POLLO%20KOREANO/PolloYangnyeom_2.avif" alt="Pollo Yangnyeom">
+        </div>
+        <div class="producto-info">
+          <h3>Pollo Yangnyeom</h3>
+          <div class="etiquetas">
+            <span class="etiqueta">PICANTE</span>
+          </div>
+          <p class="producto-descripcion">Pollo glaseado con salsa agridulce y picante de gochujang.</p>
+          <div class="producto-footer">
+            <span class="producto-precio">S/ 39.00</span>
+            <button class="btn-agregar" (click)="$event.stopPropagation(); agregarAlCarrito('Pollo Yangnyeom', 39)">AÑADIR</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pollo en Miel y Mantequilla -->
+      <div class="producto-card" (click)="verDetalle('pollo-miel-mantequilla')">
+        <div class="producto-imagen">
+          <img src="https://raw.githubusercontent.com/Jhoan-Sosa/Imagenes-HaruNikkeiaApp/main/images/CATEGORIAS/POLLO%20KOREANO/PolloMantequillayMiel_3.jpg" alt="Pollo en Miel y Mantequilla">
+        </div>
+        <div class="producto-info">
+          <h3>Pollo en Miel y Mantequilla</h3>
+          <p class="producto-descripcion">Pollo con glaseado de miel y mantequilla.</p>
+          <div class="producto-footer">
+            <span class="producto-precio">S/ 42.00</span>
+            <button class="btn-agregar" (click)="$event.stopPropagation(); agregarAlCarrito('Pollo en Miel y Mantequilla', 42)">AÑADIR</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bolitas de Queso y Pollo -->
+      <div class="producto-card" (click)="verDetalle('bolitas-queso-pollo')">
+        <div class="producto-imagen">
+          <img src="https://github.com/Jhoan-Sosa/Imagenes-HaruNikkeiaApp/raw/main/images/CATEGORIAS/POLLO%20KOREANO/BolitasDeQuesoyPollo_4.jpg" alt="Bolitas de Queso y Pollo">
+        </div>
+        <div class="producto-info">
+          <h3>Bolitas de Queso y Pollo</h3>
+          <p class="producto-descripcion">Pollo espolvoreado con queso en polvo.</p>
+          <div class="producto-footer">
+            <span class="producto-precio">S/ 40.00</span>
+            <button class="btn-agregar" (click)="$event.stopPropagation(); agregarAlCarrito('Bolitas de Queso y Pollo', 40)">AÑADIR</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pollo con Salsa Agridulce -->
+      <div class="producto-card" (click)="verDetalle('pollo-salsa-agridulce')">
+        <div class="producto-imagen">
+          <img src="https://raw.githubusercontent.com/Jhoan-Sosa/Imagenes-HaruNikkeiaApp/main/images/CATEGORIAS/POLLO%20KOREANO/PolloConSalsaAgridulce_5.jpg" alt="Pollo con Salsa Agridulce">
+        </div>
+        <div class="producto-info">
+          <h3>Pollo con Salsa Agridulce</h3>
+          <p class="producto-descripcion">Pollo con salsa agridulce tipo chili.</p>
+          <div class="producto-footer">
+            <span class="producto-precio">S/ 37.00</span>
+            <button class="btn-agregar" (click)="$event.stopPropagation(); agregarAlCarrito('Pollo con Salsa Agridulce', 37)">AÑADIR</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pollo Picante -->
+      <div class="producto-card" (click)="verDetalle('pollo-picante')">
+        <div class="producto-imagen">
+          <img src="https://raw.githubusercontent.com/Jhoan-Sosa/Imagenes-HaruNikkeiaApp/main/images/CATEGORIAS/POLLO%20KOREANO/PolloPicante_6.jpg" alt="Pollo Picante">
+        </div>
+        <div class="producto-info">
+          <h3>Pollo Picante</h3>
+          <div class="etiquetas">
+            <span class="etiqueta">PICANTE EXTREMO</span>
+          </div>
+          <p class="producto-descripcion">Pollo extremadamente picante con salsa roja intensa.</p>
+          <div class="producto-footer">
+            <span class="producto-precio">S/ 39.00</span>
+            <button class="btn-agregar" (click)="$event.stopPropagation(); agregarAlCarrito('Pollo Picante', 39)">AÑADIR</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-4 mb-4">
+        <h5>Visítanos en Huancayo</h5>
+        <p>Te esperamos en el corazón de la ciudad para brindarte una experiencia Nikkei inigualable. Reservas disponibles para almuerzos y cenas.</p>
+        <p class="address">Jr Ayacucho 464 - interior, Huancayo, Perú</p>
+      </div>
+      <div class="col-md-4 mb-4">
+        <h5>CONTACTO</h5>
+        <p>+51 972 516 519</p>
+        <p>harunikkeio@gmail.com</p>
+        <p>Lun-Sab: 1pm - 11pm</p>
+      </div>
+      <div class="col-md-4 mb-4">
+        <h5>Enlaces</h5>
+        <ul class="list-unstyled">
+          <li><a href="#">HARU NIKKEI</a></li>
+          <li><a href="#">CONTÁCTANOS</a></li>
+          <li><a href="#">POLITICAS Y PRIVACIDAD</a></li>
+        </ul>
+      </div>
+    </div>
+    <hr>
+    <div class="text-center">
+      <p>&copy; {{ currentYear }} HARU Comida Fusión Nikkei - Huancayo. Todos los derechos reservados.</p>
+    </div>
+  </div>
+</footer>
