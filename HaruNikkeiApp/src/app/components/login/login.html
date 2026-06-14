@@ -1,0 +1,66 @@
+<div class="login-container">
+  <div class="row g-0 min-vh-100">
+    
+    <!-- Columna izquierda - IMAGEN con texto en esquina inferior izquierda -->
+    <div class="col-lg-6 d-none d-lg-flex bg-nikkei">
+      <div class="texto-imagen">
+        <h2>El alma de Huancayo,<br>la esencia de Japón.</h2>
+        <p>Disfruta de la fusión perfecta entre la tradición japonesa y la vibrante cultura peruana en un entorno diseñado para los sentidos.</p>
+      </div>
+    </div>
+
+    <!-- Columna derecha - FORMULARIO -->
+    <div class="col-lg-6 d-flex align-items-center justify-content-center p-4 p-lg-5" style="background-color: #111416;">
+      <div class="w-100" style="max-width: 450px;">
+        
+        <div class="text-center mb-4">
+          <h1 class="fw-bold" style="font-size: 2.5rem; color: #DA291C;">HARU NIKKEI</h1>
+          <p style="color: #E1E2E5; font-size: 1rem; margin-bottom: 0; font-weight: 500;">Bienvenido de nuevo</p>
+          <p style="color: #E1E2E5; font-size: 0.9rem; opacity: 0.8;">Ingresa tus credenciales para continuar</p>
+        </div>
+
+        <form (ngSubmit)="onSubmit()">
+          <div class="mb-3">
+            <label class="form-label" style="color: #E1E2E5; font-weight: 600;">CORREO ELECTRÓNICO</label>
+            <input 
+              type="email" 
+              class="form-control" 
+              style="background-color: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #E1E2E5; border-radius: 8px; padding: 12px;"
+              [(ngModel)]="email" 
+              name="email" 
+              placeholder="correo@gmail.com" 
+              required>
+          </div>
+
+          <div class="mb-3">
+            <div class="d-flex justify-content-between align-items-center">
+              <label class="form-label" style="color: #E1E2E5; font-weight: 600;">CONTRASEÑA</label>
+              <a href="#" style="color: #DA291C; font-size: 0.75rem; text-decoration: none;">¿OLVIDASTE TU CONTRASEÑA?</a>
+            </div>
+            <input 
+              type="password" 
+              class="form-control mt-2" 
+              style="background-color: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #E1E2E5; border-radius: 8px; padding: 12px;"
+              [(ngModel)]="password" 
+              name="password" 
+              placeholder="********" 
+              required>
+          </div>
+
+          <button type="submit" class="btn btn-login w-100 mt-3" [disabled]="loading">
+            @if (loading) {
+              <span class="spinner-border spinner-border-sm me-2"></span>
+            }
+            INICIAR SESIÓN
+          </button>
+        </form>
+
+        <div class="text-center mt-4">
+          <span style="color: rgba(225,226,229,0.6);">¿No tienes una cuenta? </span>
+          <a href="/register" style="color: #DA291C; text-decoration: none; font-weight: 600;">Regístrate aquí</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

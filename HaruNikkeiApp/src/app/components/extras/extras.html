@@ -1,0 +1,149 @@
+<!-- Header / Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand fw-bold" routerLink="/menu">HARU NIKKEI</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav mx-auto">
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/menu">Menú</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="scrollToCategories()">Categorías</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="goToReservas()">Reservas</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/extras" [class.active]="activeTab === 'extras'">Extras</a>
+        </li>
+      </ul>
+
+      <!-- Icono del Carrito -->
+      <a routerLink="/cart" class="cart-icon me-3">
+        <i class="bi bi-cart3"></i>
+        <span class="cart-count" *ngIf="cartItemCount > 0">{{ cartItemCount }}</span>
+      </a>
+
+      <!-- Mi Perfil -->
+      <div class="dropdown ms-auto">
+        <button class="btn btn-outline-light dropdown-toggle user-btn" type="button" data-bs-toggle="dropdown">
+          <i class="bi bi-person-circle me-1"></i> {{ userName || 'Mi Perfil' }}
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><a class="dropdown-item" (click)="goToPerfil()"><i class="bi bi-person me-2"></i>Mi Perfil</a></li>
+          <li><a class="dropdown-item" (click)="goToPedidos()"><i class="bi bi-bag me-2"></i>Mis Pedidos</a></li>
+          <li><a class="dropdown-item" (click)="goToReservasUsuario()"><i class="bi bi-calendar me-2"></i>Mis Reservas</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item text-danger" (click)="logout()"><i class="bi bi-box-arrow-right me-2"></i>Cerrar Sesión</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero Section de Extras -->
+<section class="extras-hero">
+  <div class="container h-100">
+    <div class="row h-100 align-items-center">
+      <div class="col-lg-8 text-white">
+        <h1>EXTRAS & ADICIONALES</h1>
+        <h2>Complementa tu<br>experiencia Nikkei</h2>
+        <p>Descubre nuestra selección de acompañamientos, salsas y adicionales que harán de tu comida una experiencia aún más especial.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Sección de Extras -->
+<section class="extras-section">
+  <div class="container py-5">
+    <!-- Spinner de carga -->
+    <div *ngIf="loading" class="text-center py-5">
+      <div class="spinner-border text-danger" role="status">
+        <span class="visually-hidden">Cargando...</span>
+      </div>
+      <p class="text-white mt-3">Cargando productos extras...</p>
+    </div>
+
+    <!-- Mostrar por categorías -->
+    <ng-container *ngIf="!loading">
+      <!-- Mostrar debug si no hay extras -->
+      <div *ngIf="extras.length === 0" class="alert alert-warning text-center">
+        <i class="bi bi-exclamation-triangle"></i> No se encontraron extras. Verifica Firestore.
+      </div>
+
+      <ng-container *ngFor="let categoria of categoriasExtras">
+        <div *ngIf="getExtrasPorCategoria(categoria).length > 0" class="categoria-wrapper mb-5">
+          <div class="categoria-header text-center mb-4">
+            <h2 class="categoria-titulo">{{ getNombreCategoria(categoria) }}</h2>
+            <div class="divider-categoria mx-auto" style="width: 80px; height: 3px; background-color: #DA291C;"></div>
+          </div>
+
+          <div class="row g-4">
+            <div *ngFor="let extra of getExtrasPorCategoria(categoria)" class="col-md-3 col-sm-6">
+              <div class="extra-card" (click)="verDetalle(extra.extraId)">
+                <div class="extra-imagen">
+                  <img [src]="extra.imagenUrl" [alt]="extra.nombre" 
+                       (error)="extra.imagenUrl = 'https://raw.githubusercontent.com/Jhoan-Sosa/Imagenes-HaruNikkeiaApp/main/images/logo/logo-haru.png'">
+                </div>
+                <div class="extra-info">
+                  <h3>{{ extra.nombre }}</h3>
+                  <p class="extra-descripcion">{{ extra.descripcion }}</p>
+                  <div class="extra-footer">
+                    <span class="extra-precio">S/ {{ extra.precio | number:'1.2-2' }}</span>
+                    <button class="btn-agregar" (click)="$event.stopPropagation(); agregarAlCarrito(extra)">
+                      <i class="bi bi-cart-plus me-1"></i>AÑADIR
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- Mensaje si no hay extras en ninguna categoría -->
+      <div *ngIf="extras.length > 0 && getExtrasPorCategoria('salsa').length === 0 && getExtrasPorCategoria('adicional').length === 0 && getExtrasPorCategoria('acompañamiento').length === 0" 
+           class="empty-extras text-center py-5">
+        <i class="bi bi-box-seam" style="font-size: 4rem; color: #8a8d91;"></i>
+        <p class="mt-3">No hay productos extras disponibles en las categorías</p>
+        <button class="btn-volver-menu" (click)="goToMenu()">Volver al menú</button>
+      </div>
+    </ng-container>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-4 mb-4">
+        <h5>Visítanos en Huancayo</h5>
+        <p>Te esperamos en el corazón de la ciudad para brindarte una experiencia Nikkei inigualable. Reservas disponibles para almuerzos y cenas.</p>
+        <p class="address">Jr Ayacucho 464 - interior, Huancayo, Perú</p>
+      </div>
+      <div class="col-md-4 mb-4">
+        <h5>CONTACTO</h5>
+        <p>+51 972 516 519</p>
+        <p>harunikkeio@gmail.com</p>
+        <p>Lun-Sab: 1pm - 11pm</p>
+      </div>
+      <div class="col-md-4 mb-4">
+        <h5>Enlaces</h5>
+        <ul class="list-unstyled">
+          <li><a routerLink="/menu">HARU NIKKEI</a></li>
+          <li><a routerLink="/extras">EXTRAS</a></li>
+          <li><a href="#">CONTÁCTANOS</a></li>
+          <li><a href="#">POLITICAS Y PRIVACIDAD</a></li>
+        </ul>
+      </div>
+    </div>
+    <hr>
+    <div class="text-center">
+      <p>&copy; {{ currentYear }} HARU Comida Fusión Nikkei - Huancayo. Todos los derechos reservados.</p>
+    </div>
+  </div>
+</footer>

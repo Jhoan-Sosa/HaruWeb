@@ -1,0 +1,269 @@
+<!-- Header / Navbar (IGUAL AL DEL MENÚ) -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand fw-bold" routerLink="/menu">HARU NIKKEI</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav mx-auto">
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/menu" [class.active]="activeTab === 'menu'">Menú</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" [class.active]="activeTab === 'categorias'" (click)="scrollToCategories()">Categorías</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" [class.active]="activeTab === 'reservas'" (click)="goToReservas()">Reservas</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" [class.active]="activeTab === 'extras'" (click)="goToExtras()">Extras</a>
+        </li>
+      </ul>
+      
+      <!-- Icono del Carrito -->
+      <a routerLink="/cart" class="cart-icon me-3">
+        <i class="bi bi-cart3"></i>
+        <span class="cart-count" *ngIf="cartItemCount > 0">{{ cartItemCount }}</span>
+      </a>
+      
+      <!-- Mi Perfil -->
+      <div class="dropdown ms-auto">
+        <button class="btn btn-outline-light dropdown-toggle user-btn" type="button" data-bs-toggle="dropdown">
+          <i class="bi bi-person-circle me-1"></i> {{ userName || 'Mi Perfil' }}
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><a class="dropdown-item" (click)="goToPerfil()"><i class="bi bi-person me-2"></i>Mi Perfil</a></li>
+          <li><a class="dropdown-item" (click)="goToPedidos()"><i class="bi bi-bag me-2"></i>Mis Pedidos</a></li>
+          <li><a class="dropdown-item" (click)="goToReservasUsuario()"><i class="bi bi-calendar me-2"></i>Mis Reservas</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item text-danger" (click)="logout()"><i class="bi bi-box-arrow-right me-2"></i>Cerrar Sesión</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ========== CHECKOUT SECTION ========== -->
+<section class="checkout-section">
+  <div class="container py-5">
+    <div class="text-center mb-5">
+      <h2 class="text-white">PROCESAR PAGO</h2>
+      <div class="divider mx-auto"></div>
+      <p class="text-muted mt-3">Completa tus datos y confirma tu pedido</p>
+    </div>
+
+    <div class="row g-4">
+      <!-- COLUMNA IZQUIERDA -->
+      <div class="col-lg-7">
+        <!-- 1. Toggle Delivery / Recojo -->
+        <div class="card checkout-card mb-4">
+          <div class="card-body p-4">
+            <div class="btn-group w-100" role="group">
+              <button 
+                type="button" 
+                class="btn-toggle" 
+                [class.active]="deliveryMethod === 'delivery'"
+                (click)="deliveryMethod = 'delivery'">
+                <i class="bi bi-truck me-2"></i>Delivery a domicilio
+              </button>
+              <button 
+                type="button" 
+                class="btn-toggle" 
+                [class.active]="deliveryMethod === 'pickup'"
+                (click)="deliveryMethod = 'pickup'">
+                <i class="bi bi-shop me-2"></i>Recojo en tienda
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Detalles de Entrega / Datos del Cliente -->
+        <div class="card checkout-card mb-4">
+          <div class="card-header checkout-card-header">
+            <h4 class="mb-0">
+              <i class="bi bi-person-badge me-2"></i>
+              {{ deliveryMethod === 'delivery' ? 'Detalles de Entrega' : 'Datos del Cliente' }}
+            </h4>
+          </div>
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">NOMBRE COMPLETO *</label>
+                <input type="text" class="form-control checkout-input" [(ngModel)]="deliveryData.fullName" placeholder="Ej. Alexander Nikkei">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">DNI *</label>
+                <input type="text" class="form-control checkout-input" [(ngModel)]="deliveryData.dni" placeholder="Ej. 70000000" maxlength="8">
+              </div>
+              @if (deliveryMethod === 'delivery') {
+                <div class="col-12">
+                  <label class="form-label">DIRECCIÓN DE ENVÍO *</label>
+                  <input type="text" class="form-control checkout-input" [(ngModel)]="deliveryData.address" placeholder="Calle. Número, Distrito">
+                </div>
+              }
+              <div class="col-md-6">
+                <label class="form-label">TELÉFONO *</label>
+                <input type="tel" class="form-control checkout-input" [(ngModel)]="deliveryData.phone" placeholder="+51 900 000 000">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. MÉTODO DE PAGO (SOLO YAPE/PLIN Y TARJETA) -->
+        <div class="card checkout-card">
+          <div class="card-header checkout-card-header">
+            <h4 class="mb-0">
+              <i class="bi bi-credit-card me-2"></i>Método de Pago
+            </h4>
+          </div>
+          <div class="card-body">
+            <!-- Yape / Plin -->
+            <div class="payment-method mb-3" [class.selected]="paymentMethod === 'yape'" (click)="paymentMethod = 'yape'">
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="paymentMethod" id="yape" value="yape" [(ngModel)]="paymentMethod">
+                <label class="form-check-label fw-bold" for="yape">
+                  <i class="bi bi-phone me-2"></i>Yape / Plin
+                </label>
+              </div>
+              @if (paymentMethod === 'yape') {
+                <div class="ps-4 mt-2">
+                  <label class="form-label small">NÚMERO DE CELULAR</label>
+                  <input type="tel" class="form-control checkout-input w-75" [(ngModel)]="yapeNumber" placeholder="987 654 321" maxlength="9">
+                </div>
+              }
+            </div>
+
+            <!-- Tarjeta de Crédito / Débito -->
+            <div class="payment-method" [class.selected]="paymentMethod === 'card'" (click)="paymentMethod = 'card'">
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="paymentMethod" id="card" value="card" [(ngModel)]="paymentMethod">
+                <label class="form-check-label fw-bold" for="card">
+                  <i class="bi bi-credit-card me-2"></i>Tarjeta de Crédito / Débito
+                </label>
+              </div>
+              @if (paymentMethod === 'card') {
+                <div class="ps-4 mt-2">
+                  <label class="form-label small">NÚMERO DE TARJETA</label>
+                  <input type="text" class="form-control checkout-input w-75" [(ngModel)]="cardData.number" (input)="formatCardNumber($event)" placeholder="0000 0000 0000 0000" maxlength="19">
+                  <div class="row mt-2 w-75">
+                    <div class="col-6">
+                      <label class="form-label small">MM/YY</label>
+                      <input type="text" class="form-control checkout-input" [(ngModel)]="cardData.expiry" (input)="formatExpiry($event)" placeholder="12/28" maxlength="5">
+                    </div>
+                    <div class="col-6">
+                      <label class="form-label small">CVV</label>
+                      <input type="password" class="form-control checkout-input" [(ngModel)]="cardData.cvv" placeholder="123" maxlength="4">
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COLUMNA DERECHA - Resumen de Pedido -->
+      <div class="col-lg-5">
+        <div class="card checkout-card summary-card sticky-top" style="top: 100px;">
+          <div class="card-header" style="background-color: #DA291C; border-bottom: none;">
+            <h4 class="mb-0 text-white">
+              <i class="bi bi-bag-check me-2"></i>Resumen de Pedido
+            </h4>
+          </div>
+          <div class="card-body">
+            @if (orderItems.length === 0) {
+              <div class="text-center py-4">
+                <i class="bi bi-cart-x display-1" style="color: #8a8d91;"></i>
+                <p class="text-muted mt-2">No hay productos en el carrito</p>
+                <button class="btn-volver mt-3" routerLink="/menu">Ir al menú</button>
+              </div>
+            } @else {
+              <!-- Items del carrito -->
+              @for (item of orderItems; track item.id) {
+                <div class="cart-item">
+                  <div class="d-flex justify-content-between mb-2">
+                    <div>
+                      <h6 class="mb-0 fw-bold" style="color: #E1E2E5;">{{ item.nombre }}</h6>
+                      <small class="text-muted">Cantidad: {{ item.cantidad }}</small>
+                    </div>
+                    <span class="fw-bold" style="color: #E1E2E5;">S/{{ (item.precio * item.cantidad).toFixed(2) }}</span>
+                  </div>
+                </div>
+              }
+
+              <hr class="my-3" style="border-color: rgba(255,255,255,0.1);">
+
+              <!-- Totales -->
+              <div class="d-flex justify-content-between mb-2">
+                <span class="text-muted">Subtotal</span>
+                <span class="fw-semibold" style="color: #E1E2E5;">S/{{ subtotal.toFixed(2) }}</span>
+              </div>
+              
+              @if (deliveryMethod === 'delivery') {
+                <div class="d-flex justify-content-between mb-2">
+                  <span class="text-muted">Delivery</span>
+                  <span class="fw-semibold" style="color: #E1E2E5;">S/{{ deliveryCost.toFixed(2) }}</span>
+                </div>
+              }
+              
+              <div class="d-flex justify-content-between pt-3 mt-2 border-top" style="border-color: rgba(255,255,255,0.1);">
+                <span class="fw-bold fs-5" style="color: #E1E2E5;">Total</span>
+                <span class="fw-bold fs-5" style="color: #DA291C;">S/{{ total.toFixed(2) }}</span>
+              </div>
+
+              <!-- Botones -->
+              <div class="d-grid gap-2 mt-4">
+                <button class="btn-pagar" (click)="onSubmit()" [disabled]="orderItems.length === 0">
+                  <i class="bi bi-check-circle me-2"></i>Confirmar pedido
+                </button>
+                <button class="btn-volver" (click)="goBack()">
+                  <i class="bi bi-arrow-left me-2"></i>Volver al carrito
+                </button>
+              </div>
+            }
+
+            <!-- Sello de seguridad -->
+            <div class="text-center mt-4 pt-2 border-top" style="border-color: rgba(255,255,255,0.1);">
+              <p class="small mb-0" style="color: #28a745;">
+                <i class="bi bi-shield-lock-fill me-1"></i>
+                PAGO 100% SEGURO POR HARU NIKKEI
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-4 mb-4">
+        <h5>Visítanos en Huancayo</h5>
+        <p>Te esperamos en el corazón de la ciudad para brindarte una experiencia Nikkei inigualable. Reservas disponibles para almuerzos y cenas.</p>
+        <p class="address">Jr Ayacucho 464 - interior, Huancayo, Perú</p>
+      </div>
+      <div class="col-md-4 mb-4">
+        <h5>CONTACTO</h5>
+        <p>+51 972 516 519</p>
+        <p>harunikkeio@gmail.com</p>
+        <p>Lun-Sab: 1pm - 11pm</p>
+      </div>
+      <div class="col-md-4 mb-4">
+        <h5>Enlaces</h5>
+        <ul class="list-unstyled">
+          <li><a routerLink="/menu">HARU NIKKEI</a></li>
+          <li><a href="#">CONTÁCTANOS</a></li>
+          <li><a href="#">POLITICAS Y PRIVACIDAD</a></li>
+        </ul>
+      </div>
+    </div>
+    <hr>
+    <div class="text-center">
+      <p>&copy; {{ currentYear }} HARU Comida Fusión Nikkei - Huancayo. Todos los derechos reservados.</p>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,19 @@
+<div style="padding: 20px; background-color: #111416; min-height: 100vh;">
+  <div style="max-width: 800px; margin: 0 auto;">
+    <h1 style="color: #DA291C;">Migrador de Catálogos</h1>
+    <p style="color: #E1E2E5;">Este componente subirá las CATEGORÍAS y MESAS a Firestore.</p>
+    
+    <button (click)="migrarTodo()" [disabled]="migrando" 
+            style="background-color: #DA291C; color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; margin-bottom: 20px;">
+      {{ migrando ? 'MIGRANDO...' : 'INICIAR MIGRACIÓN' }}
+    </button>
+    
+    <div style="background-color: #1e1e1e; border-radius: 8px; padding: 15px; max-height: 500px; overflow-y: auto;">
+      <div *ngFor="let mensaje of mensajes" 
+           [style.color]="mensaje.includes('✅') ? '#4ade80' : (mensaje.includes('❌') ? '#f87171' : '#E1E2E5')"
+           style="font-family: monospace; font-size: 12px; margin-bottom: 5px;">
+        {{ mensaje }}
+      </div>
+    </div>
+  </div>
+</div>
