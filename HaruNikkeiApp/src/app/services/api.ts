@@ -143,6 +143,12 @@ export class ApiService {
     return this.http.put(`${this.apiUrl}/reservas/${reservaId}/cancelar`, {});
   }
 
+  actualizarEstadoReserva(reservaId: string, estado: string): Observable<any> {
+    return this.http.put(`${this.apiUrl}/reservas/${reservaId}/estado`, null, {
+      params: { estado: estado }
+    });
+  }
+
   // ========== MESAS ==========
   getMesas(): Observable<Mesa[]> {
     return this.http.get<Mesa[]>(`${this.apiUrl}/mesas/`);

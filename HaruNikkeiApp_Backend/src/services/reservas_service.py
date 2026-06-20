@@ -30,3 +30,7 @@ class ReservasService:
 
     def cancel(self, reserva_id: str) -> bool:
         return self.repo.update(self.collection, reserva_id, {"estado": "cancelada"})
+
+    def update_status(self, reserva_id: str, estado: str) -> bool:
+        print(f"💾 Actualizando estado de {reserva_id} a {estado}")
+        return self.repo.update(self.collection, reserva_id, {"estado": estado})

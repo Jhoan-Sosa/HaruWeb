@@ -1,0 +1,248 @@
+<!-- Header / Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand fw-bold" routerLink="/dashboard">HARU NIKKEI - GERENTE</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav mx-auto">
+        <li class="nav-item">
+          <a class="nav-link" [class.active]="vistaActiva === 'dashboard'" (click)="cambiarVista('dashboard')">Dashboard</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" [class.active]="vistaActiva === 'mesas'" (click)="cambiarVista('mesas')">Mesas</a>
+        </li>
+      </ul>
+
+      <!-- Mi Perfil -->
+      <div class="dropdown ms-auto">
+        <button class="btn btn-outline-light dropdown-toggle user-btn" type="button" data-bs-toggle="dropdown">
+          <i class="bi bi-person-circle me-1"></i> {{ userName || 'Gerente' }}
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><a class="dropdown-item" (click)="goToPerfil()">Mi Perfil</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item text-danger" (click)="logout()">Cerrar Sesión</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Contenido -->
+<section class="dashboard-section">
+  <div class="container py-5">
+    
+    <!-- ========== VISTA DASHBOARD ========== -->
+    <div *ngIf="vistaActiva === 'dashboard'">
+      <div class="dashboard-header mb-4">
+        <h1 class="dashboard-title">Dashboard del Gerente</h1>
+        <p class="dashboard-subtitle">Gestiona todas las reservas del restaurante.</p>
+        <div class="divider-left"></div>
+      </div>
+
+      <!-- Spinner de carga -->
+      <div *ngIf="loading" class="text-center py-5">
+        <div class="spinner-border text-danger" role="status">
+          <span class="visually-hidden">Cargando...</span>
+        </div>
+      </div>
+
+      <!-- Estadísticas -->
+      <div class="row g-4 mb-4" *ngIf="!loading">
+        <div class="col-md-3">
+          <div class="stat-card total">
+            <div class="stat-icon"><i class="bi bi-calendar3"></i></div>
+            <div class="stat-info">
+              <span class="stat-number">{{ totalReservas }}</span>
+              <span class="stat-label">Total Reservas</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="stat-card pending">
+            <div class="stat-icon"><i class="bi bi-clock-history"></i></div>
+            <div class="stat-info">
+              <span class="stat-number">{{ pendientes }}</span>
+              <span class="stat-label">Pendientes</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="stat-card confirmed">
+            <div class="stat-icon"><i class="bi bi-check-circle"></i></div>
+            <div class="stat-info">
+              <span class="stat-number">{{ confirmadas }}</span>
+              <span class="stat-label">Confirmadas</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="stat-card cancelled">
+            <div class="stat-icon"><i class="bi bi-x-circle"></i></div>
+            <div class="stat-info">
+              <span class="stat-number">{{ canceladas }}</span>
+              <span class="stat-label">Canceladas</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filtros -->
+      <div class="filters mb-4" *ngIf="!loading">
+        <button class="filter-btn" [class.active]="filtroEstado === 'todas'" (click)="cambiarFiltro('todas')">Todas</button>
+        <button class="filter-btn" [class.active]="filtroEstado === 'pendiente'" (click)="cambiarFiltro('pendiente')">Pendientes</button>
+        <button class="filter-btn" [class.active]="filtroEstado === 'confirmada'" (click)="cambiarFiltro('confirmada')">Confirmadas</button>
+        <button class="filter-btn" [class.active]="filtroEstado === 'cancelada'" (click)="cambiarFiltro('cancelada')">Canceladas</button>
+      </div>
+
+      <!-- Lista de reservas -->
+      <div class="reservas-list" *ngIf="!loading">
+        <div *ngIf="getReservasFiltradas().length === 0" class="empty-reservas">
+          <i class="bi bi-calendar-x"></i>
+          <p>No hay reservas para mostrar</p>
+        </div>
+
+        <div *ngFor="let reserva of getReservasFiltradas()" class="reserva-card">
+          <div class="reserva-header">
+            <div class="reserva-info">
+              <span class="reserva-id">{{ reserva.reservaId }}</span>
+              <span class="reserva-date">Realizada el {{ reserva.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+            </div>
+            <div class="reserva-status" [class]="getStatusClass(reserva.estado)">
+              <i class="bi" [class]="getStatusIcon(reserva.estado)"></i>
+              {{ getStatusText(reserva.estado) }}
+            </div>
+          </div>
+
+          <div class="reserva-body">
+            <div class="row">
+              <div class="col-md-6">
+                <p><strong>Cliente:</strong> {{ reserva.nombre }}</p>
+                <p><strong>Email:</strong> {{ reserva.email }}</p>
+                <p><strong>Teléfono:</strong> {{ reserva.telefono }}</p>
+              </div>
+              <div class="col-md-6">
+                <p><strong>Fecha:</strong> {{ reserva.fecha }}</p>
+                <p><strong>Hora:</strong> {{ reserva.hora }}</p>
+                <p><strong>Personas:</strong> {{ reserva.personas }}</p>
+                <p><strong>Mesa:</strong> {{ getMesaInfo(reserva.mesaId) }}</p>
+              </div>
+            </div>
+            <div class="reserva-notas" *ngIf="reserva.notas">
+              <i class="bi bi-pencil-square"></i>
+              <span>{{ reserva.notas }}</span>
+            </div>
+          </div>
+
+          <div class="reserva-footer">
+            <button *ngIf="reserva.estado === 'pendiente'" class="btn-confirmar" (click)="confirmarReserva(reserva)">
+              <i class="bi bi-check-circle me-2"></i>Confirmar
+            </button>
+            <button *ngIf="reserva.estado === 'pendiente' || reserva.estado === 'confirmada'" class="btn-cancelar" (click)="cancelarReserva(reserva)">
+              <i class="bi bi-x-circle me-2"></i>Cancelar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== VISTA MESAS ========== -->
+    <div *ngIf="vistaActiva === 'mesas'">
+      <div class="dashboard-header mb-4">
+        <h1 class="dashboard-title">Disponibilidad de Mesas</h1>
+        <p class="dashboard-subtitle">Visualiza las mesas disponibles y ocupadas según fecha y hora.</p>
+        <div class="divider-left"></div>
+      </div>
+
+      <!-- Filtros de fecha y hora -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-3">
+          <label class="form-label">FECHA</label>
+          <input type="date" class="form-control" [(ngModel)]="fechaSeleccionada" (change)="cargarDisponibilidadMesas()" [min]="minDate">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">HORA</label>
+          <select class="form-control" [(ngModel)]="horaSeleccionada" (change)="cargarDisponibilidadMesas()">
+            <option value="19:00">19:00</option>
+            <option value="19:30">19:30</option>
+            <option value="20:00">20:00</option>
+            <option value="20:30">20:30</option>
+            <option value="21:00">21:00</option>
+            <option value="21:30">21:30</option>
+            <option value="22:00">22:00</option>
+          </select>
+        </div>
+        <div class="col-md-3 d-flex align-items-end">
+          <button class="btn-actualizar" (click)="cargarDisponibilidadMesas()">
+            <i class="bi bi-arrow-repeat me-2"></i>Actualizar
+          </button>
+        </div>
+      </div>
+
+      <!-- Leyenda -->
+      <div class="legend mb-3">
+        <span class="legend-item"><i class="bi bi-circle-fill" style="color: #28a745;"></i> DISPONIBLE</span>
+        <span class="legend-item"><i class="bi bi-circle-fill" style="color: #dc3545;"></i> OCUPADA</span>
+        <span class="legend-item"><i class="bi bi-circle-fill" style="color: #ffc107;"></i> PENDIENTE</span>
+      </div>
+
+      <!-- Spinner -->
+      <div *ngIf="cargandoMesas" class="text-center py-5">
+        <div class="spinner-border text-danger" role="status">
+          <span class="visually-hidden">Cargando...</span>
+        </div>
+      </div>
+
+      <!-- Grid de Mesas -->
+      <div class="mesas-grid" *ngIf="!cargandoMesas">
+        <div *ngFor="let mesa of mesasDisponibilidad" class="mesa-item"
+             [class.disponible]="mesa.estado === 'disponible'"
+             [class.ocupada]="mesa.estado === 'ocupada'"
+             [class.pendiente]="mesa.estado === 'pendiente'">
+          <span class="mesa-numero">{{ mesa.numero }}</span>
+          <span class="mesa-capacidad">{{ mesa.capacidad }}p</span>
+          <span class="mesa-estado">
+            <i class="bi" [class.bi-check-circle-fill]="mesa.estado === 'disponible'" 
+                         [class.bi-x-circle-fill]="mesa.estado === 'ocupada'"
+                         [class.bi-clock-fill]="mesa.estado === 'pendiente'"></i>
+            {{ mesa.estado | uppercase }}
+          </span>
+          <span class="mesa-cliente" *ngIf="mesa.cliente">👤 {{ mesa.cliente }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-4 mb-4">
+        <h5>Visítanos en Huancayo</h5>
+        <p>Te esperamos en el corazón de la ciudad para brindarte una experiencia Nikkei inigualable.</p>
+        <p class="address">Jr Ayacucho 464 - interior, Huancayo, Perú</p>
+      </div>
+      <div class="col-md-4 mb-4">
+        <h5>CONTACTO</h5>
+        <p>+51 972 516 519</p>
+        <p>harunikkeio@gmail.com</p>
+        <p>Lun-Sab: 1pm - 11pm</p>
+      </div>
+      <div class="col-md-4 mb-4">
+        <h5>Enlaces</h5>
+        <ul class="list-unstyled">
+          <li><a routerLink="/dashboard">HARU NIKKEI</a></li>
+          <li><a href="#">CONTÁCTANOS</a></li>
+          <li><a href="#">POLITICAS Y PRIVACIDAD</a></li>
+        </ul>
+      </div>
+    </div>
+    <hr>
+    <div class="text-center">
+      <p>&copy; {{ currentYear }} HARU Comida Fusión Nikkei - Huancayo. Todos los derechos reservados.</p>
+    </div>
+  </div>
+</footer>

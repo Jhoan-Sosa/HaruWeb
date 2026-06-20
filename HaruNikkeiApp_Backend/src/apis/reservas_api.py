@@ -23,3 +23,11 @@ async def cancelar_reserva(reserva_id: str):
     if service.cancel(reserva_id):
         return {"message": "Reserva cancelada exitosamente"}
     raise HTTPException(status_code=404, detail="Reserva no encontrada")
+
+@router.put("/{reserva_id}/estado")
+async def actualizar_estado_reserva(reserva_id: str, estado: str):
+    """Actualizar el estado de una reserva (confirmar/cancelar)"""
+    print(f"📝 Actualizando reserva {reserva_id} a estado: {estado}")
+    if service.update_status(reserva_id, estado):
+        return {"message": f"Reserva actualizada a {estado}", "reservaId": reserva_id, "estado": estado}
+    raise HTTPException(status_code=404, detail="Reserva no encontrada")

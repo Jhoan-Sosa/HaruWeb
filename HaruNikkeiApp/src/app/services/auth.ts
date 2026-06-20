@@ -37,7 +37,6 @@ export class AuthService {
     return this.auth.currentUser;
   }
 
-  // Observable para escuchar cambios en el estado de autenticación
   getCurrentUserObservable(): Observable<any> | null {
     return authState(this.auth);
   }

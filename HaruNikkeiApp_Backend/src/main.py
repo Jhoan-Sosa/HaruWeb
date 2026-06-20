@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from src.apis import categorias_api, productos_api, pedidos_api, reservas_api, mesas_api, extras_api
+from src.apis import categorias_api, productos_api, pedidos_api, reservas_api, mesas_api, extras_api, usuarios_api
 
 app = FastAPI(
     title="HARU NIKKEI API",
@@ -32,6 +32,7 @@ app.include_router(pedidos_api.router)
 app.include_router(reservas_api.router)
 app.include_router(mesas_api.router)
 app.include_router(extras_api.router)
+app.include_router(usuarios_api.router)
 
 @app.get("/")
 async def root():

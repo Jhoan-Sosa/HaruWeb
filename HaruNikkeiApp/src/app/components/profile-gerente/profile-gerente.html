@@ -1,0 +1,188 @@
+<!-- Header / Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand fw-bold" routerLink="/dashboard">HARU NIKKEI</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav mx-auto">
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/dashboard">Dashboard</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="goToMesas()">Mesas</a>
+        </li>
+      </ul>
+
+      <div class="dropdown ms-auto">
+        <button class="btn btn-outline-light dropdown-toggle user-btn" type="button" data-bs-toggle="dropdown">
+          <i class="bi bi-person-circle me-1"></i> {{ userName || 'Gerente' }}
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><a class="dropdown-item" (click)="goToDashboard()"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a></li>
+          <li><a class="dropdown-item" (click)="goToPerfilGerente()"><i class="bi bi-person me-2"></i>Mi Perfil</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item text-danger" (click)="logout()"><i class="bi bi-box-arrow-right me-2"></i>Cerrar Sesión</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Perfil Gerente -->
+<section class="profile-gerente-section">
+  <div class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="profile-header text-center mb-4">
+          <div class="profile-avatar">
+            <i class="bi bi-person-circle"></i>
+          </div>
+          <h1 class="profile-title">{{ userData.fullName || 'Gerente' }}</h1>
+          <span class="badge-role">ADMINISTRADOR</span>
+          <p class="profile-subtitle">{{ userData.email }}</p>
+          <div class="divider-center"></div>
+        </div>
+
+        <!-- Datos personales -->
+        <div class="info-card">
+          <h3 class="card-title">
+            <i class="bi bi-person-badge"></i>
+            MIS DATOS PERSONALES
+          </h3>
+          
+          <div class="row g-4">
+            <div class="col-md-6">
+              <div class="info-field">
+                <label class="info-label">NOMBRE COMPLETO</label>
+                <div class="info-value" *ngIf="!isEditing">{{ userData.fullName || 'No especificado' }}</div>
+                <input type="text" class="form-control profile-input" *ngIf="isEditing" [(ngModel)]="userData.fullName" placeholder="Tu nombre completo">
+              </div>
+            </div>
+            
+            <div class="col-md-6">
+              <div class="info-field">
+                <label class="info-label">TELÉFONO</label>
+                <div class="info-value" *ngIf="!isEditing">{{ userData.phone || 'No especificado' }}</div>
+                <input type="tel" class="form-control profile-input" *ngIf="isEditing" [(ngModel)]="userData.phone" placeholder="+51 900 000 000">
+              </div>
+            </div>
+            
+            <div class="col-md-6">
+              <div class="info-field">
+                <label class="info-label">CORREO ELECTRÓNICO</label>
+                <div class="info-value">{{ userData.email || 'No especificado' }}</div>
+              </div>
+            </div>
+            
+            <div class="col-md-6">
+              <div class="info-field">
+                <label class="info-label">DNI</label>
+                <div class="info-value" *ngIf="!isEditing">{{ userData.dni || 'No especificado' }}</div>
+                <input type="text" class="form-control profile-input" *ngIf="isEditing" [(ngModel)]="userData.dni" placeholder="DNI" maxlength="8">
+              </div>
+            </div>
+            
+            <div class="col-12">
+              <div class="info-field">
+                <label class="info-label">ROL</label>
+                <div class="info-value">
+                  <span class="badge-role-admin">ADMINISTRADOR</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Seguridad -->
+        <div class="security-card">
+          <h3 class="card-title">
+            <i class="bi bi-shield-lock"></i>
+            Seguridad
+          </h3>
+          <p class="security-text">Actualiza tu contraseña para mantener tu cuenta protegida.</p>
+          
+          <button class="btn-change-password" (click)="togglePasswordChange()">
+            <i class="bi bi-key me-2"></i>{{ isChangingPassword ? 'Cancelar' : 'Cambiar contraseña' }}
+          </button>
+          
+          <div class="password-fields" *ngIf="isChangingPassword">
+            <div class="row g-3 mt-2">
+              <div class="col-md-4">
+                <label class="password-label">CONTRASEÑA ACTUAL</label>
+                <input type="password" class="form-control profile-input" 
+                       [(ngModel)]="passwordData.current" 
+                       placeholder="Ingresa tu contraseña actual">
+              </div>
+              <div class="col-md-4">
+                <label class="password-label">NUEVA CONTRASEÑA</label>
+                <input type="password" class="form-control profile-input" 
+                       [(ngModel)]="passwordData.new" 
+                       placeholder="Mínimo 6 caracteres">
+                <small class="form-text">La contraseña debe tener al menos 6 caracteres</small>
+              </div>
+              <div class="col-md-4">
+                <label class="password-label">CONFIRMAR NUEVA CONTRASEÑA</label>
+                <input type="password" class="form-control profile-input" 
+                       [(ngModel)]="passwordData.confirm" 
+                       placeholder="Repite tu nueva contraseña">
+              </div>
+            </div>
+            <div class="mt-3">
+              <button class="btn-save-password" (click)="changePassword()" 
+                      [disabled]="!passwordData.current || !passwordData.new || !passwordData.confirm || loading">
+                <i class="bi bi-check-circle me-2"></i>
+                {{ loading ? 'PROCESANDO...' : 'ACTUALIZAR CONTRASEÑA' }}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Botones de acción -->
+        <div class="action-buttons">
+          <button class="btn-cancel" (click)="cancelEdit()" *ngIf="isEditing">
+            <i class="bi bi-x-circle me-2"></i>CANCELAR
+          </button>
+          <button class="btn-edit" (click)="enableEdit()" *ngIf="!isEditing">
+            <i class="bi bi-pencil me-2"></i>EDITAR INFORMACIÓN
+          </button>
+          <button class="btn-save" (click)="saveChanges()" *ngIf="isEditing" [disabled]="loading">
+            <i class="bi bi-check-circle me-2"></i>{{ loading ? 'GUARDANDO...' : 'GUARDAR CAMBIOS' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-4 mb-4">
+        <h5>Visítanos en Huancayo</h5>
+        <p>Te esperamos en el corazón de la ciudad para brindarte una experiencia Nikkei inigualable. Reservas disponibles para almuerzos y cenas.</p>
+        <p class="address">Jr Ayacucho 464 - interior, Huancayo, Perú</p>
+      </div>
+      <div class="col-md-4 mb-4">
+        <h5>CONTACTO</h5>
+        <p>+51 972 516 519</p>
+        <p>harunikkeio@gmail.com</p>
+        <p>Lun-Sab: 1pm - 11pm</p>
+      </div>
+      <div class="col-md-4 mb-4">
+        <h5>Enlaces</h5>
+        <ul class="list-unstyled">
+          <li><a routerLink="/dashboard">HARU NIKKEI</a></li>
+          <li><a href="#">CONTÁCTANOS</a></li>
+          <li><a href="#">POLITICAS Y PRIVACIDAD</a></li>
+        </ul>
+      </div>
+    </div>
+    <hr>
+    <div class="text-center">
+      <p>&copy; {{ currentYear }} HARU Comida Fusión Nikkei - Huancayo. Todos los derechos reservados.</p>
+    </div>
+  </div>
+</footer>

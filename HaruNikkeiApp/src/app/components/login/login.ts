@@ -2,9 +2,9 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth';
-import { Firestore, doc, getDoc } from '@angular/fire/firestore';
+import { Firestore, collection, query, where, getDocs } from '@angular/fire/firestore';
 import Swal from 'sweetalert2';
 
 @Component({
@@ -34,39 +34,53 @@ export class LoginComponent {
     this.errorMessage = '';
 
     try {
-      // 1. Iniciar sesión
+      console.log('🔑 Intentando login con:', this.email);
+      
       const credential = await this.authService.login(this.email, this.password);
       const user = credential.user;
       
-      // 2. Cargar datos del usuario desde Firestore
+      console.log('✅ Usuario autenticado:', user?.uid);
+      
+      let userData: any = {
+        name: '',
+        email: user.email || '',
+        phone: '',
+        address: '',
+        dni: '',
+        role: 'client'
+      };
+      
       if (user) {
-        const userDocRef = doc(this.firestore, 'usuarios', user.uid);
-        const userDoc = await getDoc(userDocRef);
+        // Buscar el documento por el campo 'uid' en lugar del ID del documento
+        const usuariosRef = collection(this.firestore, 'usuarios');
+        const q = query(usuariosRef, where('uid', '==', user.uid));
+        const querySnapshot = await getDocs(q);
         
-        let userData: any = {
-          name: '',
-          email: user.email || '',
-          phone: '',
-          address: '',
-          dni: ''
-        };
+        console.log('📄 Documentos encontrados:', querySnapshot.size);
         
-        if (userDoc.exists()) {
+        if (!querySnapshot.empty) {
+          const userDoc = querySnapshot.docs[0];
           const data = userDoc.data();
+          console.log('📋 Datos del usuario:', data);
+          
           userData = {
             name: data['nombre'] || '',
             email: user.email || '',
             phone: data['telefono'] || '',
             address: data['direccion'] || '',
-            dni: data['dni'] || ''
+            dni: data['dni'] || '',
+            role: data['role'] || 'client'
           };
+          
+          console.log('👤 Rol del usuario:', userData.role);
+        } else {
+          console.log('⚠️ No se encontró documento con uid:', user.uid);
         }
         
-        // 3. Guardar en localStorage para persistencia local
         localStorage.setItem('haru_user', JSON.stringify(userData));
+        localStorage.setItem('haru_user_role', userData.role);
       }
       
-      // 4. Mostrar mensaje de éxito
       await Swal.fire({
         icon: 'success',
         title: '<span style="color: #DA291C;"><i class="bi bi-check2-circle"></i> Bienvenido</span>',
@@ -78,10 +92,17 @@ export class LoginComponent {
         showConfirmButton: false
       });
       
-      // 5. Redirigir al menú
-      this.router.navigate(['/menu']);
+      console.log('🚀 Redirigiendo a:', userData.role === 'admin' ? '/dashboard' : '/menu');
+      
+      if (userData.role === 'admin') {
+        this.router.navigate(['/dashboard']);
+      } else {
+        this.router.navigate(['/menu']);
+      }
       
     } catch (error: any) {
+      console.error('❌ Error en login:', error);
+      
       let mensaje = 'Error al iniciar sesión';
       if (error.code === 'auth/invalid-credential') {
         mensaje = 'Correo o contraseña incorrectos';

@@ -3,6 +3,7 @@ from typing import Optional
 from datetime import datetime
 
 class UsuarioBase(BaseModel):
+    uid: str
     dni: str
     nombre: str
     email: str
@@ -13,8 +14,15 @@ class UsuarioBase(BaseModel):
 class UsuarioCreate(UsuarioBase):
     password: str
 
+class UsuarioUpdate(BaseModel):
+    dni: Optional[str] = None
+    nombre: Optional[str] = None
+    email: Optional[str] = None
+    telefono: Optional[str] = None
+    direccion: Optional[str] = None
+    role: Optional[str] = None
+
 class UsuarioResponse(UsuarioBase):
-    uid: str
     fechaRegistro: datetime
 
     class Config:

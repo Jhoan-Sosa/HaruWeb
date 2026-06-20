@@ -24,16 +24,18 @@ import { CartComponent } from './components/cart/cart';
 import { CheckoutComponent } from './components/checkout/checkout';
 import { OrderConfirmedComponent } from './components/order-confirmed/order-confirmed';
 import { ProfileComponent } from './components/profile/profile';
+import { ProfileGerenteComponent } from './components/profile-gerente/profile-gerente'; // ← RUTA COMPLETA CORREGIDA
 import { OrdersComponent } from './components/orders/orders';
 import { OrderDetailComponent } from './components/order-detail/order-detail';
 import { ReservasComponent } from './components/reservas/reservas';
 import { MisReservasComponent } from './components/mis-reservas/mis-reservas';
 import { MigrarProductosComponent } from './components/migrar-productos/migrar-productos';
 import { MigrarCatalogosComponent } from './components/migrar-catalogos/migrar-catalogos';
+import { DashboardGerenteComponent } from './components/dashboard-gerente/dashboard-gerente';
 
 export const routes: Routes = [
   
-  // RUTAS DE MIGRACIÓN - PRIMERO PARA EVITAR REDIRECCIONES
+  // RUTAS DE MIGRACIÓN
   { path: 'migrar', component: MigrarProductosComponent },
   { path: 'migrar-catalogos', component: MigrarCatalogosComponent },
   
@@ -43,10 +45,16 @@ export const routes: Routes = [
   { path: 'register', component: RegisterComponent },
   { path: 'menu', component: MenuComponent },
   
-  // PRODUCTOS (detalle reutilizable para productos y extras)
+  // DASHBOARD GERENTE
+  { path: 'dashboard', component: DashboardGerenteComponent },
+  
+  // PERFIL GERENTE
+  { path: 'profile-gerente', component: ProfileGerenteComponent }, // ← AHORA FUNCIONA
+  
+  // PRODUCTOS
   { path: 'producto/:categoria/:productoId', component: DetalleProductoComponent },
   
-  // CATEGORÍAS DE PRODUCTOS
+  // CATEGORÍAS
   { path: 'categoria/kimchi', component: ProductosKimchiComponent },
   { path: 'categoria/kimbap', component: ProductosKimbapComponent },
   { path: 'categoria/tteokbokki', component: ProductosTteokbokkiComponent },
@@ -64,7 +72,7 @@ export const routes: Routes = [
   { path: 'categoria/sojus', component: ProductosSojusComponent },
   { path: 'categoria/combos', component: ProductosCombosComponent },
   
-  // EXTRAS Y ADICIONALES
+  // EXTRAS
   { path: 'extras', component: ExtrasComponent },
   
   // CARRITO Y PEDIDOS
@@ -79,6 +87,6 @@ export const routes: Routes = [
   { path: 'reservas', component: ReservasComponent },
   { path: 'mis-reservas', component: MisReservasComponent },
   
-  // RUTA COMODÍN - SIEMPRE AL FINAL
+  // RUTA COMODÍN
   { path: '**', redirectTo: '/menu' }
 ];
