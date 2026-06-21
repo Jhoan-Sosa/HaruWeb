@@ -17,7 +17,9 @@ app.add_middleware(
         "http://localhost:4200",
         "http://127.0.0.1:4200",
         "http://localhost:8002",
-        "http://127.0.0.1:8002"
+        "http://127.0.0.1:8002",
+        "https://haru-nikkei-web.web.app",      # ← AGREGAR ESTA LÍNEA
+        "https://haru-nikkei-api.onrender.com", # ← AGREGAR ESTA LÍNEA
     ],
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
