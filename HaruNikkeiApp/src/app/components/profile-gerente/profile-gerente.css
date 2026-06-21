@@ -119,61 +119,74 @@
   border-left: 4px solid transparent;
 }
 
-/* ========== ICONO DEL CARRITO ========== */
-.cart-icon {
-  position: relative;
-  color: #DA291C !important;
-  font-size: 1.5rem;
-  text-decoration: none;
-  transition: color 0.3s;
-  display: flex;
-  align-items: center;
-  margin-right: 15px;
-}
-
-.cart-icon:hover {
-  color: #b82218 !important;
-}
-
-.cart-count {
-  position: absolute;
-  top: -8px;
-  right: -12px;
-  background-color: #DA291C;
-  color: white;
-  font-size: 0.7rem;
-  font-weight: 600;
-  padding: 2px 6px;
-  border-radius: 50%;
-  min-width: 18px;
-  text-align: center;
-}
-
 /* ========== PROFILE SECTION ========== */
-.profile-section {
+.profile-gerente-section {
   background-color: #111416;
   min-height: 100vh;
-  padding-top: 150px;  /* ← AUMENTADO PARA EVITAR CORTE */
+  padding-top: 150px;
   padding-bottom: 60px;
 }
 
 .profile-title {
   color: #E1E2E5;
-  font-size: 1.8rem;
+  font-size: 2rem;
   font-weight: 700;
-  margin-bottom: 10px;
+  margin-bottom: 5px;
 }
 
 .profile-subtitle {
   color: #8a8d91;
-  font-size: 0.9rem;
+  font-size: 0.95rem;
+  margin-bottom: 5px;
 }
 
-.divider-left {
+/* ========== BADGE ADMINISTRADOR - MEJORADO ========== */
+.badge-role {
+  display: inline-block;
+  background: linear-gradient(135deg, #DA291C, #b82218);
+  color: #FFFFFF !important;
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 8px 28px;
+  border-radius: 30px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  box-shadow: 0 0 30px rgba(218, 41, 28, 0.5);
+  border: 2px solid rgba(255, 215, 0, 0.3);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+.badge-role-admin {
+  display: inline-block;
+  background: linear-gradient(135deg, #DA291C, #b82218);
+  color: #FFFFFF !important;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 6px 22px;
+  border-radius: 30px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  box-shadow: 0 0 20px rgba(218, 41, 28, 0.4);
+  border: 2px solid rgba(255, 215, 0, 0.25);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.divider-center {
   width: 60px;
   height: 3px;
   background-color: #DA291C;
-  margin-top: 15px;
+  margin: 15px auto 0;
+}
+
+.profile-avatar {
+  text-align: center;
+  margin-bottom: 15px;
+}
+
+.profile-avatar i {
+  font-size: 5rem;
+  color: #DA291C;
 }
 
 /* Info Card */
@@ -365,63 +378,6 @@
   cursor: not-allowed;
 }
 
-/* ========== PROFILE CARD (LATERAL) ========== */
-.profile-card {
-  background-color: #1e1e1e;
-  border-radius: 16px;
-  padding: 30px 25px 25px 25px;  /* ← MÁS PADDING ARRIBA */
-  margin-bottom: 20px;
-  margin-top: 10px;  /* ← AGREGADO */
-  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
-}
-
-.profile-avatar {
-  text-align: center;
-  margin-bottom: 15px;
-  padding-top: 10px;  /* ← AGREGADO */
-}
-
-.profile-avatar i {
-  font-size: 4.5rem;  /* ← UN POCO MÁS GRANDE */
-  color: #DA291C;
-}
-
-.profile-name {
-  color: #E1E2E5;
-  font-size: 1.1rem;
-  font-weight: 600;
-  text-align: center;
-  margin-bottom: 20px;
-}
-
-.profile-links {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.profile-link {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: #8a8d91;
-  text-decoration: none;
-  padding: 8px 12px;
-  border-radius: 10px;
-  transition: all 0.3s ease;
-  cursor: pointer;
-}
-
-.profile-link i {
-  font-size: 1.1rem;
-  width: 24px;
-}
-
-.profile-link:hover, .profile-link.active {
-  background-color: rgba(218, 41, 28, 0.15);
-  color: #DA291C;
-}
-
 /* ========== FOOTER ========== */
 .footer {
   background-color: #0a0c0e;
@@ -486,8 +442,8 @@
     margin-top: 10px;
   }
   
-  .profile-section {
-    padding-top: 120px;  /* ← AUMENTADO EN RESPONSIVE */
+  .profile-gerente-section {
+    padding-top: 120px;
   }
   
   .action-buttons {
@@ -496,16 +452,26 @@
 }
 
 @media (max-width: 768px) {
-  .profile-section {
-    padding-top: 100px;  /* ← AUMENTADO EN RESPONSIVE */
+  .profile-gerente-section {
+    padding-top: 100px;
   }
   
-  .info-card, .security-card, .profile-card {
+  .info-card, .security-card {
     padding: 20px;
   }
   
   .profile-avatar i {
-    font-size: 3.5rem;  /* ← AJUSTADO PARA MÓVILES */
+    font-size: 3.5rem;
+  }
+  
+  .profile-title {
+    font-size: 1.5rem;
+  }
+  
+  .badge-role {
+    font-size: 0.7rem;
+    padding: 6px 18px;
+    letter-spacing: 1.5px;
   }
   
   .footer {

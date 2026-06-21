@@ -1,15 +1,15 @@
 <div class="register-container">
   <div class="row g-0 min-vh-100">
     
-    <!-- Columna izquierda - IMAGEN -->
+    <!-- Columna izquierda -->
     <div class="col-lg-6 d-none d-lg-flex bg-nikkei-register">
       <div class="texto-imagen-register">
         <h2>El alma de Huancayo,<br>la esencia de Japón.</h2>
-        <p>Disfruta de la fusión perfecta entre la tradición japonesa y la vibrante cultura peruana en un entorno diseñado para los sentidos.</p>
+        <p>Disfruta de la fusión perfecta entre la tradición japonesa y la vibrante cultura peruana.</p>
       </div>
     </div>
 
-    <!-- Columna derecha - FORMULARIO -->
+    <!-- Columna derecha -->
     <div class="col-lg-6 d-flex align-items-center justify-content-center p-4 p-lg-5" style="background-color: #111416;">
       <div class="w-100" style="max-width: 500px;">
         
@@ -18,9 +18,16 @@
           <p style="color: #E1E2E5; font-size: 0.9rem; opacity: 0.8;">Bienvenido a una experiencia gastronómica distinta.</p>
         </div>
 
+        <!-- Mensaje de error -->
+        @if (errorMessage()) {
+          <div class="alert alert-danger" role="alert">
+            {{ errorMessage() }}
+          </div>
+        }
+
         <form (ngSubmit)="onSubmit()">
           
-          <!-- NUEVO CAMPO: DNI -->
+          <!-- DNI -->
           <div class="mb-3">
             <label class="form-label" style="color: #E1E2E5; font-weight: 600;">DNI</label>
             <div class="input-icon-wrapper">
@@ -29,14 +36,14 @@
                 type="text" 
                 class="form-control with-icon" 
                 style="background-color: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #E1E2E5; border-radius: 8px; padding: 12px 12px 12px 45px; width: 100%;"
-                [(ngModel)]="dni" 
-                name="dni" 
+                [value]="dni()"
+                (input)="onDniChange($event)"
                 placeholder="71234567" 
                 required>
             </div>
           </div>
 
-          <!-- Campo NOMBRE COMPLETO -->
+          <!-- NOMBRE COMPLETO -->
           <div class="mb-3">
             <label class="form-label" style="color: #E1E2E5; font-weight: 600;">NOMBRE COMPLETO</label>
             <div class="input-icon-wrapper">
@@ -45,14 +52,14 @@
                 type="text" 
                 class="form-control with-icon" 
                 style="background-color: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #E1E2E5; border-radius: 8px; padding: 12px 12px 12px 45px; width: 100%;"
-                [(ngModel)]="name" 
-                name="name" 
+                [value]="name()"
+                (input)="onNameChange($event)"
                 placeholder="Ej. Jhoan Sosa" 
                 required>
             </div>
           </div>
 
-          <!-- Fila de 2 columnas: CORREO + TELÉFONO -->
+          <!-- CORREO + TELÉFONO -->
           <div class="row mb-3">
             <div class="col-md-6 mb-3 mb-md-0">
               <label class="form-label" style="color: #E1E2E5; font-weight: 600;">CORREO ELECTRÓNICO</label>
@@ -62,8 +69,8 @@
                   type="email" 
                   class="form-control with-icon" 
                   style="background-color: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #E1E2E5; border-radius: 8px; padding: 12px 12px 12px 45px; width: 100%;"
-                  [(ngModel)]="email" 
-                  name="email" 
+                  [value]="email()"
+                  (input)="onEmailChange($event)"
                   placeholder="correo@gmail.com" 
                   required>
               </div>
@@ -76,15 +83,15 @@
                   type="tel" 
                   class="form-control with-icon" 
                   style="background-color: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #E1E2E5; border-radius: 8px; padding: 12px 12px 12px 45px; width: 100%;"
-                  [(ngModel)]="phone" 
-                  name="phone" 
+                  [value]="phone()"
+                  (input)="onPhoneChange($event)"
                   placeholder="999999999" 
                   required>
               </div>
             </div>
           </div>
 
-          <!-- Campo CONTRASEÑA -->
+          <!-- CONTRASEÑA -->
           <div class="mb-3">
             <label class="form-label" style="color: #E1E2E5; font-weight: 600;">CONTRASEÑA</label>
             <div class="input-icon-wrapper">
@@ -93,8 +100,8 @@
                 type="password" 
                 class="form-control with-icon" 
                 style="background-color: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #E1E2E5; border-radius: 8px; padding: 12px 12px 12px 45px; width: 100%;"
-                [(ngModel)]="password" 
-                name="password" 
+                [value]="password()"
+                (input)="onPasswordChange($event)"
                 placeholder="********" 
                 required>
             </div>
@@ -106,19 +113,22 @@
               type="checkbox" 
               class="form-check-input" 
               style="background-color: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.3);"
-              [(ngModel)]="acceptTerms" 
-              name="acceptTerms" 
+              [checked]="acceptTerms()"
+              (change)="onTermsChange($event)"
               id="terms">
             <label class="form-check-label" style="color: #E1E2E5; font-size: 0.85rem;" for="terms">
               Acepto los términos de servicio y la política de privacidad de HARU Nikkei.
             </label>
           </div>
 
-          <button type="submit" class="btn btn-register w-100 mt-2" [disabled]="loading">
-            @if (loading) {
+          <button 
+            type="submit" 
+            class="btn btn-register w-100 mt-2" 
+            [disabled]="loading() || !isFormValid()">
+            @if (loading()) {
               <span class="spinner-border spinner-border-sm me-2"></span>
             }
-            CREAR CUENTA
+            {{ loading() ? 'CREANDO...' : 'CREAR CUENTA' }}
           </button>
         </form>
 

@@ -1,4 +1,4 @@
-<!-- Header / Navbar -->
+<!-- Header / Navbar - SOLO PARA GERENTE -->
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
   <div class="container-fluid px-4">
     <a class="navbar-brand fw-bold" routerLink="/dashboard">HARU NIKKEI</a>
@@ -6,6 +6,7 @@
       <span class="navbar-toggler-icon"></span>
     </button>
     <div class="collapse navbar-collapse" id="navbarNav">
+      <!-- SOLO DASHBOARD Y MESAS -->
       <ul class="navbar-nav mx-auto">
         <li class="nav-item">
           <a class="nav-link" routerLink="/dashboard">Dashboard</a>
@@ -15,9 +16,12 @@
         </li>
       </ul>
 
+      <!-- SIN CARRITO (los gerentes no compran) -->
+
+      <!-- Dropdown de usuario -->
       <div class="dropdown ms-auto">
         <button class="btn btn-outline-light dropdown-toggle user-btn" type="button" data-bs-toggle="dropdown">
-          <i class="bi bi-person-circle me-1"></i> {{ userName || 'Gerente' }}
+          <i class="bi bi-person-circle me-1"></i> {{ userName() || 'Gerente' }}
         </button>
         <ul class="dropdown-menu dropdown-menu-end">
           <li><a class="dropdown-item" (click)="goToDashboard()"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a></li>
@@ -30,18 +34,19 @@
   </div>
 </nav>
 
-<!-- Perfil Gerente -->
+<!-- ========== PERFIL GERENTE ========== -->
 <section class="profile-gerente-section">
   <div class="container py-5">
     <div class="row justify-content-center">
       <div class="col-lg-8">
+        <!-- Header con avatar -->
         <div class="profile-header text-center mb-4">
           <div class="profile-avatar">
             <i class="bi bi-person-circle"></i>
           </div>
-          <h1 class="profile-title">{{ userData.fullName || 'Gerente' }}</h1>
+          <h1 class="profile-title">{{ userData.fullName() || 'Gerente' }}</h1>
           <span class="badge-role">ADMINISTRADOR</span>
-          <p class="profile-subtitle">{{ userData.email }}</p>
+          <p class="profile-subtitle">{{ userData.email() }}</p>
           <div class="divider-center"></div>
         </div>
 
@@ -56,31 +61,50 @@
             <div class="col-md-6">
               <div class="info-field">
                 <label class="info-label">NOMBRE COMPLETO</label>
-                <div class="info-value" *ngIf="!isEditing">{{ userData.fullName || 'No especificado' }}</div>
-                <input type="text" class="form-control profile-input" *ngIf="isEditing" [(ngModel)]="userData.fullName" placeholder="Tu nombre completo">
+                <div class="info-value" *ngIf="!isEditing()">{{ userData.fullName() || 'No especificado' }}</div>
+                <input 
+                  type="text" 
+                  class="form-control profile-input" 
+                  *ngIf="isEditing()"
+                  [value]="userData.fullName()"
+                  (input)="onFullNameChange($event)"
+                  placeholder="Tu nombre completo">
               </div>
             </div>
             
             <div class="col-md-6">
               <div class="info-field">
                 <label class="info-label">TELÉFONO</label>
-                <div class="info-value" *ngIf="!isEditing">{{ userData.phone || 'No especificado' }}</div>
-                <input type="tel" class="form-control profile-input" *ngIf="isEditing" [(ngModel)]="userData.phone" placeholder="+51 900 000 000">
+                <div class="info-value" *ngIf="!isEditing()">{{ userData.phone() || 'No especificado' }}</div>
+                <input 
+                  type="tel" 
+                  class="form-control profile-input" 
+                  *ngIf="isEditing()"
+                  [value]="userData.phone()"
+                  (input)="onPhoneChange($event)"
+                  placeholder="+51 900 000 000">
               </div>
             </div>
             
             <div class="col-md-6">
               <div class="info-field">
                 <label class="info-label">CORREO ELECTRÓNICO</label>
-                <div class="info-value">{{ userData.email || 'No especificado' }}</div>
+                <div class="info-value">{{ userData.email() || 'No especificado' }}</div>
               </div>
             </div>
             
             <div class="col-md-6">
               <div class="info-field">
                 <label class="info-label">DNI</label>
-                <div class="info-value" *ngIf="!isEditing">{{ userData.dni || 'No especificado' }}</div>
-                <input type="text" class="form-control profile-input" *ngIf="isEditing" [(ngModel)]="userData.dni" placeholder="DNI" maxlength="8">
+                <div class="info-value" *ngIf="!isEditing()">{{ userData.dni() || 'No especificado' }}</div>
+                <input 
+                  type="text" 
+                  class="form-control profile-input" 
+                  *ngIf="isEditing()"
+                  [value]="userData.dni()"
+                  (input)="onDniChange($event)"
+                  placeholder="DNI" 
+                  maxlength="8">
               </div>
             </div>
             
@@ -104,36 +128,47 @@
           <p class="security-text">Actualiza tu contraseña para mantener tu cuenta protegida.</p>
           
           <button class="btn-change-password" (click)="togglePasswordChange()">
-            <i class="bi bi-key me-2"></i>{{ isChangingPassword ? 'Cancelar' : 'Cambiar contraseña' }}
+            <i class="bi bi-key me-2"></i>{{ isChangingPassword() ? 'Cancelar' : 'Cambiar contraseña' }}
           </button>
           
-          <div class="password-fields" *ngIf="isChangingPassword">
+          <div class="password-fields" *ngIf="isChangingPassword()">
             <div class="row g-3 mt-2">
               <div class="col-md-4">
                 <label class="password-label">CONTRASEÑA ACTUAL</label>
-                <input type="password" class="form-control profile-input" 
-                       [(ngModel)]="passwordData.current" 
-                       placeholder="Ingresa tu contraseña actual">
+                <input 
+                  type="password" 
+                  class="form-control profile-input" 
+                  [value]="passwordData.current()"
+                  (input)="onCurrentPasswordChange($event)"
+                  placeholder="Ingresa tu contraseña actual">
               </div>
               <div class="col-md-4">
                 <label class="password-label">NUEVA CONTRASEÑA</label>
-                <input type="password" class="form-control profile-input" 
-                       [(ngModel)]="passwordData.new" 
-                       placeholder="Mínimo 6 caracteres">
+                <input 
+                  type="password" 
+                  class="form-control profile-input" 
+                  [value]="passwordData.new()"
+                  (input)="onNewPasswordChange($event)"
+                  placeholder="Mínimo 6 caracteres">
                 <small class="form-text">La contraseña debe tener al menos 6 caracteres</small>
               </div>
               <div class="col-md-4">
                 <label class="password-label">CONFIRMAR NUEVA CONTRASEÑA</label>
-                <input type="password" class="form-control profile-input" 
-                       [(ngModel)]="passwordData.confirm" 
-                       placeholder="Repite tu nueva contraseña">
+                <input 
+                  type="password" 
+                  class="form-control profile-input" 
+                  [value]="passwordData.confirm()"
+                  (input)="onConfirmPasswordChange($event)"
+                  placeholder="Repite tu nueva contraseña">
               </div>
             </div>
             <div class="mt-3">
-              <button class="btn-save-password" (click)="changePassword()" 
-                      [disabled]="!passwordData.current || !passwordData.new || !passwordData.confirm || loading">
+              <button 
+                class="btn-save-password" 
+                (click)="changePassword()" 
+                [disabled]="!passwordData.current() || !passwordData.new() || !passwordData.confirm() || loading() || !isPasswordValid()">
                 <i class="bi bi-check-circle me-2"></i>
-                {{ loading ? 'PROCESANDO...' : 'ACTUALIZAR CONTRASEÑA' }}
+                {{ loading() ? 'PROCESANDO...' : 'ACTUALIZAR CONTRASEÑA' }}
               </button>
             </div>
           </div>
@@ -141,14 +176,19 @@
 
         <!-- Botones de acción -->
         <div class="action-buttons">
-          <button class="btn-cancel" (click)="cancelEdit()" *ngIf="isEditing">
+          <button class="btn-cancel" (click)="cancelEdit()" *ngIf="isEditing()">
             <i class="bi bi-x-circle me-2"></i>CANCELAR
           </button>
-          <button class="btn-edit" (click)="enableEdit()" *ngIf="!isEditing">
+          <button class="btn-edit" (click)="enableEdit()" *ngIf="!isEditing()">
             <i class="bi bi-pencil me-2"></i>EDITAR INFORMACIÓN
           </button>
-          <button class="btn-save" (click)="saveChanges()" *ngIf="isEditing" [disabled]="loading">
-            <i class="bi bi-check-circle me-2"></i>{{ loading ? 'GUARDANDO...' : 'GUARDAR CAMBIOS' }}
+          <button 
+            class="btn-save" 
+            (click)="saveChanges()" 
+            *ngIf="isEditing()" 
+            [disabled]="loading() || !isFormValid()">
+            <i class="bi bi-check-circle me-2"></i>
+            {{ loading() ? 'GUARDANDO...' : 'GUARDAR CAMBIOS' }}
           </button>
         </div>
       </div>

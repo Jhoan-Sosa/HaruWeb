@@ -1,7 +1,7 @@
 <div class="login-container">
   <div class="row g-0 min-vh-100">
     
-    <!-- Columna izquierda - IMAGEN con texto en esquina inferior izquierda -->
+    <!-- Columna izquierda - IMAGEN -->
     <div class="col-lg-6 d-none d-lg-flex bg-nikkei">
       <div class="texto-imagen">
         <h2>El alma de Huancayo,<br>la esencia de Japón.</h2>
@@ -15,19 +15,25 @@
         
         <div class="text-center mb-4">
           <h1 class="fw-bold" style="font-size: 2.5rem; color: #DA291C;">HARU NIKKEI</h1>
-          <p style="color: #E1E2E5; font-size: 1rem; margin-bottom: 0; font-weight: 500;">Bienvenido de nuevo</p>
+          <p style="color: #E1E2E5; font-size: 1rem; font-weight: 500;">Bienvenido de nuevo</p>
           <p style="color: #E1E2E5; font-size: 0.9rem; opacity: 0.8;">Ingresa tus credenciales para continuar</p>
         </div>
 
-        <form (ngSubmit)="onSubmit()">
+        <!-- Mensaje de error con *ngIf -->
+        <div *ngIf="errorMessage()" class="alert alert-danger" role="alert">
+          {{ errorMessage() }}
+        </div>
+
+        <!-- FORMULARIO -->
+        <form>
           <div class="mb-3">
             <label class="form-label" style="color: #E1E2E5; font-weight: 600;">CORREO ELECTRÓNICO</label>
             <input 
               type="email" 
               class="form-control" 
               style="background-color: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #E1E2E5; border-radius: 8px; padding: 12px;"
-              [(ngModel)]="email" 
-              name="email" 
+              [value]="email()"
+              (input)="onEmailChange($event)"
               placeholder="correo@gmail.com" 
               required>
           </div>
@@ -41,17 +47,20 @@
               type="password" 
               class="form-control mt-2" 
               style="background-color: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #E1E2E5; border-radius: 8px; padding: 12px;"
-              [(ngModel)]="password" 
-              name="password" 
+              [value]="password()"
+              (input)="onPasswordChange($event)"
               placeholder="********" 
               required>
           </div>
 
-          <button type="submit" class="btn btn-login w-100 mt-3" [disabled]="loading">
-            @if (loading) {
-              <span class="spinner-border spinner-border-sm me-2"></span>
-            }
-            INICIAR SESIÓN
+          <!-- BOTÓN -->
+          <button 
+            type="button"
+            class="btn btn-login w-100 mt-3" 
+            [disabled]="loading() || !isFormValid()"
+            (click)="onSubmit()">
+            <span *ngIf="loading()" class="spinner-border spinner-border-sm me-2"></span>
+            {{ loading() ? 'CARGANDO...' : 'INICIAR SESIÓN' }}
           </button>
         </form>
 

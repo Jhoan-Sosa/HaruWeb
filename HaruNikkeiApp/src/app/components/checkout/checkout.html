@@ -1,4 +1,4 @@
-<!-- Header / Navbar (IGUAL AL DEL MENÚ) -->
+<!-- Header / Navbar -->
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
   <div class="container-fluid px-4">
     <a class="navbar-brand fw-bold" routerLink="/menu">HARU NIKKEI</a>
@@ -8,29 +8,29 @@
     <div class="collapse navbar-collapse" id="navbarNav">
       <ul class="navbar-nav mx-auto">
         <li class="nav-item">
-          <a class="nav-link" routerLink="/menu" [class.active]="activeTab === 'menu'">Menú</a>
+          <a class="nav-link" routerLink="/menu" [class.active]="activeTab() === 'menu'">Menú</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" [class.active]="activeTab === 'categorias'" (click)="scrollToCategories()">Categorías</a>
+          <a class="nav-link" [class.active]="activeTab() === 'categorias'" (click)="scrollToCategories()">Categorías</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" [class.active]="activeTab === 'reservas'" (click)="goToReservas()">Reservas</a>
+          <a class="nav-link" [class.active]="activeTab() === 'reservas'" (click)="goToReservas()">Reservas</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" [class.active]="activeTab === 'extras'" (click)="goToExtras()">Extras</a>
+          <a class="nav-link" [class.active]="activeTab() === 'extras'" (click)="goToExtras()">Extras</a>
         </li>
       </ul>
       
-      <!-- Icono del Carrito -->
       <a routerLink="/cart" class="cart-icon me-3">
         <i class="bi bi-cart3"></i>
-        <span class="cart-count" *ngIf="cartItemCount > 0">{{ cartItemCount }}</span>
+        @if (cartItemCount() > 0) {
+          <span class="cart-count">{{ cartItemCount() }}</span>
+        }
       </a>
       
-      <!-- Mi Perfil -->
       <div class="dropdown ms-auto">
         <button class="btn btn-outline-light dropdown-toggle user-btn" type="button" data-bs-toggle="dropdown">
-          <i class="bi bi-person-circle me-1"></i> {{ userName || 'Mi Perfil' }}
+          <i class="bi bi-person-circle me-1"></i> {{ userName() || 'Mi Perfil' }}
         </button>
         <ul class="dropdown-menu dropdown-menu-end">
           <li><a class="dropdown-item" (click)="goToPerfil()"><i class="bi bi-person me-2"></i>Mi Perfil</a></li>
@@ -63,15 +63,15 @@
               <button 
                 type="button" 
                 class="btn-toggle" 
-                [class.active]="deliveryMethod === 'delivery'"
-                (click)="deliveryMethod = 'delivery'">
+                [class.active]="deliveryMethod() === 'delivery'"
+                (click)="deliveryMethod.set('delivery')">
                 <i class="bi bi-truck me-2"></i>Delivery a domicilio
               </button>
               <button 
                 type="button" 
                 class="btn-toggle" 
-                [class.active]="deliveryMethod === 'pickup'"
-                (click)="deliveryMethod = 'pickup'">
+                [class.active]="deliveryMethod() === 'pickup'"
+                (click)="deliveryMethod.set('pickup')">
                 <i class="bi bi-shop me-2"></i>Recojo en tienda
               </button>
             </div>
@@ -83,34 +83,64 @@
           <div class="card-header checkout-card-header">
             <h4 class="mb-0">
               <i class="bi bi-person-badge me-2"></i>
-              {{ deliveryMethod === 'delivery' ? 'Detalles de Entrega' : 'Datos del Cliente' }}
+              {{ deliveryMethod() === 'delivery' ? 'Detalles de Entrega' : 'Datos del Cliente' }}
             </h4>
           </div>
           <div class="card-body">
             <div class="row g-3">
               <div class="col-md-6">
                 <label class="form-label">NOMBRE COMPLETO *</label>
-                <input type="text" class="form-control checkout-input" [(ngModel)]="deliveryData.fullName" placeholder="Ej. Alexander Nikkei">
+                <input 
+                  type="text" 
+                  class="form-control checkout-input" 
+                  [value]="deliveryData.fullName()"
+                  (input)="onFullNameChange($event)"
+                  placeholder="Ej. Alexander Nikkei">
               </div>
               <div class="col-md-6">
                 <label class="form-label">DNI *</label>
-                <input type="text" class="form-control checkout-input" [(ngModel)]="deliveryData.dni" placeholder="Ej. 70000000" maxlength="8">
+                <input 
+                  type="text" 
+                  class="form-control checkout-input" 
+                  [value]="deliveryData.dni()"
+                  (input)="onDniChange($event)"
+                  placeholder="Ej. 70000000" 
+                  maxlength="8">
               </div>
-              @if (deliveryMethod === 'delivery') {
+              @if (deliveryMethod() === 'delivery') {
                 <div class="col-12">
                   <label class="form-label">DIRECCIÓN DE ENVÍO *</label>
-                  <input type="text" class="form-control checkout-input" [(ngModel)]="deliveryData.address" placeholder="Calle. Número, Distrito">
+                  <input 
+                    type="text" 
+                    class="form-control checkout-input" 
+                    [value]="deliveryData.address()"
+                    (input)="onAddressChange($event)"
+                    placeholder="Calle. Número, Distrito">
                 </div>
               }
               <div class="col-md-6">
                 <label class="form-label">TELÉFONO *</label>
-                <input type="tel" class="form-control checkout-input" [(ngModel)]="deliveryData.phone" placeholder="+51 900 000 000">
+                <input 
+                  type="tel" 
+                  class="form-control checkout-input" 
+                  [value]="deliveryData.phone()"
+                  (input)="onPhoneChange($event)"
+                  placeholder="+51 900 000 000">
+              </div>
+              <div class="col-12">
+                <label class="form-label">INSTRUCCIONES</label>
+                <input 
+                  type="text" 
+                  class="form-control checkout-input" 
+                  [value]="deliveryData.instructions()"
+                  (input)="onInstructionsChange($event)"
+                  placeholder="Ej. Piso 3, sin intercomunicador">
               </div>
             </div>
           </div>
         </div>
 
-        <!-- 3. MÉTODO DE PAGO (SOLO YAPE/PLIN Y TARJETA) -->
+        <!-- 3. MÉTODO DE PAGO -->
         <div class="card checkout-card">
           <div class="card-header checkout-card-header">
             <h4 class="mb-0">
@@ -119,41 +149,79 @@
           </div>
           <div class="card-body">
             <!-- Yape / Plin -->
-            <div class="payment-method mb-3" [class.selected]="paymentMethod === 'yape'" (click)="paymentMethod = 'yape'">
+            <div class="payment-method mb-3" [class.selected]="paymentMethod() === 'yape'" (click)="paymentMethod.set('yape')">
               <div class="form-check">
-                <input class="form-check-input" type="radio" name="paymentMethod" id="yape" value="yape" [(ngModel)]="paymentMethod">
+                <input 
+                  class="form-check-input" 
+                  type="radio" 
+                  name="paymentMethod" 
+                  id="yape" 
+                  value="yape" 
+                  [checked]="paymentMethod() === 'yape'"
+                  (change)="paymentMethod.set('yape')">
                 <label class="form-check-label fw-bold" for="yape">
                   <i class="bi bi-phone me-2"></i>Yape / Plin
                 </label>
               </div>
-              @if (paymentMethod === 'yape') {
+              @if (paymentMethod() === 'yape') {
                 <div class="ps-4 mt-2">
                   <label class="form-label small">NÚMERO DE CELULAR</label>
-                  <input type="tel" class="form-control checkout-input w-75" [(ngModel)]="yapeNumber" placeholder="987 654 321" maxlength="9">
+                  <input 
+                    type="tel" 
+                    class="form-control checkout-input w-75" 
+                    [value]="yapeNumber()"
+                    (input)="onYapeNumberChange($event)"
+                    placeholder="987 654 321" 
+                    maxlength="9">
                 </div>
               }
             </div>
 
             <!-- Tarjeta de Crédito / Débito -->
-            <div class="payment-method" [class.selected]="paymentMethod === 'card'" (click)="paymentMethod = 'card'">
+            <div class="payment-method" [class.selected]="paymentMethod() === 'card'" (click)="paymentMethod.set('card')">
               <div class="form-check">
-                <input class="form-check-input" type="radio" name="paymentMethod" id="card" value="card" [(ngModel)]="paymentMethod">
+                <input 
+                  class="form-check-input" 
+                  type="radio" 
+                  name="paymentMethod" 
+                  id="card" 
+                  value="card" 
+                  [checked]="paymentMethod() === 'card'"
+                  (change)="paymentMethod.set('card')">
                 <label class="form-check-label fw-bold" for="card">
                   <i class="bi bi-credit-card me-2"></i>Tarjeta de Crédito / Débito
                 </label>
               </div>
-              @if (paymentMethod === 'card') {
+              @if (paymentMethod() === 'card') {
                 <div class="ps-4 mt-2">
                   <label class="form-label small">NÚMERO DE TARJETA</label>
-                  <input type="text" class="form-control checkout-input w-75" [(ngModel)]="cardData.number" (input)="formatCardNumber($event)" placeholder="0000 0000 0000 0000" maxlength="19">
+                  <input 
+                    type="text" 
+                    class="form-control checkout-input w-75" 
+                    [value]="cardData.number()"
+                    (input)="onCardNumberChange($event)"
+                    placeholder="0000 0000 0000 0000" 
+                    maxlength="19">
                   <div class="row mt-2 w-75">
                     <div class="col-6">
                       <label class="form-label small">MM/YY</label>
-                      <input type="text" class="form-control checkout-input" [(ngModel)]="cardData.expiry" (input)="formatExpiry($event)" placeholder="12/28" maxlength="5">
+                      <input 
+                        type="text" 
+                        class="form-control checkout-input" 
+                        [value]="cardData.expiry()"
+                        (input)="onCardExpiryChange($event)"
+                        placeholder="12/28" 
+                        maxlength="5">
                     </div>
                     <div class="col-6">
                       <label class="form-label small">CVV</label>
-                      <input type="password" class="form-control checkout-input" [(ngModel)]="cardData.cvv" placeholder="123" maxlength="4">
+                      <input 
+                        type="password" 
+                        class="form-control checkout-input" 
+                        [value]="cardData.cvv()"
+                        (input)="onCardCvvChange($event)"
+                        placeholder="123" 
+                        maxlength="4">
                     </div>
                   </div>
                 </div>
@@ -172,7 +240,7 @@
             </h4>
           </div>
           <div class="card-body">
-            @if (orderItems.length === 0) {
+            @if (orderItems().length === 0) {
               <div class="text-center py-4">
                 <i class="bi bi-cart-x display-1" style="color: #8a8d91;"></i>
                 <p class="text-muted mt-2">No hay productos en el carrito</p>
@@ -180,7 +248,7 @@
               </div>
             } @else {
               <!-- Items del carrito -->
-              @for (item of orderItems; track item.id) {
+              @for (item of orderItems(); track item.id) {
                 <div class="cart-item">
                   <div class="d-flex justify-content-between mb-2">
                     <div>
@@ -197,25 +265,32 @@
               <!-- Totales -->
               <div class="d-flex justify-content-between mb-2">
                 <span class="text-muted">Subtotal</span>
-                <span class="fw-semibold" style="color: #E1E2E5;">S/{{ subtotal.toFixed(2) }}</span>
+                <span class="fw-semibold" style="color: #E1E2E5;">S/{{ subtotal().toFixed(2) }}</span>
               </div>
               
-              @if (deliveryMethod === 'delivery') {
+              @if (deliveryMethod() === 'delivery') {
                 <div class="d-flex justify-content-between mb-2">
                   <span class="text-muted">Delivery</span>
-                  <span class="fw-semibold" style="color: #E1E2E5;">S/{{ deliveryCost.toFixed(2) }}</span>
+                  <span class="fw-semibold" style="color: #E1E2E5;">S/{{ deliveryCost().toFixed(2) }}</span>
                 </div>
               }
               
               <div class="d-flex justify-content-between pt-3 mt-2 border-top" style="border-color: rgba(255,255,255,0.1);">
                 <span class="fw-bold fs-5" style="color: #E1E2E5;">Total</span>
-                <span class="fw-bold fs-5" style="color: #DA291C;">S/{{ total.toFixed(2) }}</span>
+                <span class="fw-bold fs-5" style="color: #DA291C;">S/{{ total().toFixed(2) }}</span>
               </div>
 
               <!-- Botones -->
               <div class="d-grid gap-2 mt-4">
-                <button class="btn-pagar" (click)="onSubmit()" [disabled]="orderItems.length === 0">
-                  <i class="bi bi-check-circle me-2"></i>Confirmar pedido
+                <button 
+                  class="btn-pagar" 
+                  (click)="onSubmit()" 
+                  [disabled]="orderItems().length === 0 || !isFormValid() || loading()">
+                  @if (loading()) {
+                    <span class="spinner-border spinner-border-sm me-2"></span>
+                  }
+                  <i class="bi bi-check-circle me-2"></i>
+                  {{ loading() ? 'PROCESANDO...' : 'Confirmar pedido' }}
                 </button>
                 <button class="btn-volver" (click)="goBack()">
                   <i class="bi bi-arrow-left me-2"></i>Volver al carrito

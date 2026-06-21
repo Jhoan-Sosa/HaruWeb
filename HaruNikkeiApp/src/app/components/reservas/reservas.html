@@ -1,203 +1,226 @@
 <!-- Header / Navbar -->
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
-    <div class="container-fluid px-4">
-        <a class="navbar-brand fw-bold" routerLink="/menu">HARU NIKKEI</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-            <span class="navbar-toggler-icon"></span>
+  <div class="container-fluid px-4">
+    <a class="navbar-brand fw-bold" routerLink="/menu">HARU NIKKEI</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav mx-auto">
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/menu">Menú</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="scrollToCategories()">Categorías</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/reservas">Reservas</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/extras">Extras</a>
+        </li>
+      </ul>
+
+      <a routerLink="/cart" class="cart-icon me-3">
+        <i class="bi bi-cart3"></i>
+        @if (cartItemCount() > 0) {
+          <span class="cart-count">{{ cartItemCount() }}</span>
+        }
+      </a>
+
+      <div class="dropdown ms-auto">
+        <button class="btn btn-outline-light dropdown-toggle user-btn" type="button" data-bs-toggle="dropdown">
+          <i class="bi bi-person-circle me-1"></i> {{ userName() || 'Mi Perfil' }}
         </button>
-        <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav mx-auto">
-                <li class="nav-item">
-                    <a class="nav-link" routerLink="/menu">Menú</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" (click)="scrollToCategories()">Categorías</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" routerLink="/reservas">Reservas</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" routerLink="/extras">Extras</a>
-                </li>
-            </ul>
-
-            <a routerLink="/cart" class="cart-icon me-3">
-                <i class="bi bi-cart3"></i>
-                <span class="cart-count" *ngIf="cartItemCount > 0">{{ cartItemCount }}</span>
-            </a>
-
-            <div class="dropdown ms-auto">
-                <button class="btn btn-outline-light dropdown-toggle user-btn" type="button" data-bs-toggle="dropdown">
-                    <i class="bi bi-person-circle me-1"></i> {{ userName || 'Mi Perfil' }}
-                </button>
-                <ul class="dropdown-menu dropdown-menu-end">
-                    <li><a class="dropdown-item" (click)="goToPerfil()"><i class="bi bi-person me-2"></i>Mi Perfil</a>
-                    </li>
-                    <li><a class="dropdown-item" (click)="goToPedidos()"><i class="bi bi-bag me-2"></i>Mis Pedidos</a>
-                    </li>
-                    <li><a class="dropdown-item" (click)="goToMisReservas()"><i class="bi bi-calendar me-2"></i>Mis
-                            Reservas</a></li>
-                    <li>
-                        <hr class="dropdown-divider">
-                    </li>
-                    <li><a class="dropdown-item text-danger" (click)="logout()"><i
-                                class="bi bi-box-arrow-right me-2"></i>Cerrar Sesión</a></li>
-                </ul>
-            </div>
-        </div>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><a class="dropdown-item" (click)="goToPerfil()"><i class="bi bi-person me-2"></i>Mi Perfil</a></li>
+          <li><a class="dropdown-item" (click)="goToPedidos()"><i class="bi bi-bag me-2"></i>Mis Pedidos</a></li>
+          <li><a class="dropdown-item" (click)="goToMisReservas()"><i class="bi bi-calendar me-2"></i>Mis Reservas</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item text-danger" (click)="logout()"><i class="bi bi-box-arrow-right me-2"></i>Cerrar Sesión</a></li>
+        </ul>
+      </div>
     </div>
+  </div>
 </nav>
 
 <!-- ========== RESERVAS SECTION ========== -->
 <section class="reservas-section">
-    <div class="container py-5">
-        <div class="row justify-content-center">
-            <div class="col-lg-10">
-                <div class="reserva-header text-center mb-5">
-                    <h1 class="reserva-title">Nueva Reserva</h1>
-                    <p class="reserva-subtitle">Completa los datos para reservar tu mesa en Haru Nikkei.</p>
-                    <div class="divider mx-auto"></div>
-                </div>
-
-                <!-- Spinner de carga -->
-                <div *ngIf="loading" class="text-center py-5">
-                    <div class="spinner-border text-danger" role="status">
-                        <span class="visually-hidden">Cargando mesas...</span>
-                    </div>
-                </div>
-
-                <div class="row g-4" *ngIf="!loading">
-                    <!-- Detalles de la cita -->
-                    <div class="col-md-6">
-                        <div class="info-card">
-                            <h3 class="card-title">
-                                <i class="bi bi-calendar-event"></i>
-                                DETALLES DE LA CITA
-                            </h3>
-                            <div class="mb-3">
-                                <label class="form-label">FECHA</label>
-                                <input type="date" class="form-control reserva-input" [(ngModel)]="reservaData.fecha"
-                                    [min]="minDate" (change)="onFechaHoraChange()">
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label">HORA</label>
-                                <select class="form-select reserva-input" [(ngModel)]="reservaData.hora"
-                                    (change)="onFechaHoraChange()">
-                                    <option value="19:00">19:00</option>
-                                    <option value="19:30">19:30</option>
-                                    <option value="20:00">20:00</option>
-                                    <option value="20:30">20:30</option>
-                                    <option value="21:00">21:00</option>
-                                    <option value="21:30">21:30</option>
-                                    <option value="22:00">22:00</option>
-                                </select>
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label">PERSONAS</label>
-                                <input type="number" class="form-control reserva-input"
-                                    [(ngModel)]="reservaData.personas" min="1" max="20" (change)="validarPersonas()">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Plano de mesas -->
-                    <div class="col-md-6">
-                        <div class="info-card">
-                            <h3 class="card-title">
-                                <i class="bi bi-grid-3x3-gap-fill"></i>
-                                PLANO DE MESAS
-                            </h3>
-
-                            <div class="legend mb-3">
-                                <span class="legend-item"><i class="bi bi-circle-fill" style="color: #28a745;"></i>
-                                    LIBRE</span>
-                                <span class="legend-item"><i class="bi bi-circle-fill" style="color: #dc3545;"></i>
-                                    OCUPADA</span>
-                                <span class="legend-item"><i class="bi bi-circle-fill" style="color: #DA291C;"></i>
-                                    SELECCIONADA</span>
-                            </div>
-
-                            <div class="mesas-grid">
-                                <div *ngFor="let mesa of mesas" class="mesa-item"
-                                    [class.ocupada]="isMesaOcupada(mesa.mesaId)"
-                                    [class.seleccionada]="mesa.mesaId === mesaSeleccionada"
-                                    (click)="seleccionarMesa(mesa.mesaId)">
-                                    <span class="mesa-numero">{{ mesa.numero }}</span>
-                                    <span class="mesa-capacidad">{{ mesa.capacidad }}p</span>
-                                </div>
-                            </div>
-
-                            <div class="mesas-grid segunda-fila mt-3">
-                                <div *ngFor="let mesa of mesas2" class="mesa-item"
-                                    [class.ocupada]="isMesaOcupada(mesa.mesaId)"
-                                    [class.seleccionada]="mesa.mesaId === mesaSeleccionada"
-                                    (click)="seleccionarMesa(mesa.mesaId)">
-                                    <span class="mesa-numero">{{ mesa.numero }}</span>
-                                    <span class="mesa-capacidad">{{ mesa.capacidad }}p</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Notas especiales -->
-                    <div class="col-12">
-                        <div class="info-card">
-                            <h3 class="card-title">
-                                <i class="bi bi-pencil-square"></i>
-                                NOTAS ESPECIALES
-                            </h3>
-                            <textarea class="form-control reserva-textarea" rows="3" [(ngModel)]="reservaData.notas"
-                                placeholder="Ej. Celebración de aniversario. Preferencia por zona tranquila."></textarea>
-                        </div>
-                    </div>
-
-                    <!-- Botones -->
-                    <div class="col-12">
-                        <div class="actions-buttons">
-                            <button class="btn-cancelar" (click)="cancelarReserva()">
-                                <i class="bi bi-x-circle me-2"></i>CANCELAR
-                            </button>
-                            <button class="btn-reservar" (click)="guardarReserva()"
-                                [disabled]="!mesaSeleccionada || cargandoReserva">
-                                <i class="bi bi-check-circle me-2"></i>
-                                {{ cargandoReserva ? 'PROCESANDO...' : 'RESERVAR MESA' }}
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
+  <div class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-lg-10">
+        <div class="reserva-header text-center mb-5">
+          <h1 class="reserva-title">Nueva Reserva</h1>
+          <p class="reserva-subtitle">Completa los datos para reservar tu mesa en Haru Nikkei.</p>
+          <div class="divider mx-auto"></div>
         </div>
+
+        <!-- Spinner de carga -->
+        @if (loading()) {
+          <div class="text-center py-5">
+            <div class="spinner-border text-danger" role="status">
+              <span class="visually-hidden">Cargando mesas...</span>
+            </div>
+          </div>
+        }
+
+        @if (!loading()) {
+          <div class="row g-4">
+            <!-- Detalles de la cita -->
+            <div class="col-md-6">
+              <div class="info-card">
+                <h3 class="card-title">
+                  <i class="bi bi-calendar-event"></i>
+                  DETALLES DE LA CITA
+                </h3>
+                <div class="mb-3">
+                  <label class="form-label">FECHA</label>
+                  <input 
+                    type="date" 
+                    class="form-control reserva-input" 
+                    [value]="reservaData.fecha()"
+                    (input)="onFechaChange($event)"
+                    [min]="minDate()">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">HORA</label>
+                  <select 
+                    class="form-select reserva-input" 
+                    [value]="reservaData.hora()"
+                    (change)="onHoraChange($event)">
+                    <option value="19:00">19:00</option>
+                    <option value="19:30">19:30</option>
+                    <option value="20:00">20:00</option>
+                    <option value="20:30">20:30</option>
+                    <option value="21:00">21:00</option>
+                    <option value="21:30">21:30</option>
+                    <option value="22:00">22:00</option>
+                  </select>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">PERSONAS</label>
+                  <input 
+                    type="number" 
+                    class="form-control reserva-input" 
+                    [value]="reservaData.personas()"
+                    (input)="onPersonasChange($event)"
+                    min="1" 
+                    max="20">
+                </div>
+              </div>
+            </div>
+
+            <!-- Plano de mesas -->
+            <div class="col-md-6">
+              <div class="info-card">
+                <h3 class="card-title">
+                  <i class="bi bi-grid-3x3-gap-fill"></i>
+                  PLANO DE MESAS
+                </h3>
+
+                <div class="legend mb-3">
+                  <span class="legend-item"><i class="bi bi-circle-fill" style="color: #28a745;"></i> LIBRE</span>
+                  <span class="legend-item"><i class="bi bi-circle-fill" style="color: #dc3545;"></i> OCUPADA</span>
+                  <span class="legend-item"><i class="bi bi-circle-fill" style="color: #DA291C;"></i> SELECCIONADA</span>
+                </div>
+
+                <div class="mesas-grid">
+                  @for (mesa of mesas(); track mesa.mesaId) {
+                    <div 
+                      class="mesa-item"
+                      [class.ocupada]="isMesaOcupada(mesa.mesaId)"
+                      [class.seleccionada]="mesa.mesaId === mesaSeleccionada()"
+                      (click)="seleccionarMesa(mesa.mesaId)">
+                      <span class="mesa-numero">{{ mesa.numero }}</span>
+                      <span class="mesa-capacidad">{{ mesa.capacidad }}p</span>
+                    </div>
+                  }
+                </div>
+
+                <div class="mesas-grid segunda-fila mt-3">
+                  @for (mesa of mesas2(); track mesa.mesaId) {
+                    <div 
+                      class="mesa-item"
+                      [class.ocupada]="isMesaOcupada(mesa.mesaId)"
+                      [class.seleccionada]="mesa.mesaId === mesaSeleccionada()"
+                      (click)="seleccionarMesa(mesa.mesaId)">
+                      <span class="mesa-numero">{{ mesa.numero }}</span>
+                      <span class="mesa-capacidad">{{ mesa.capacidad }}p</span>
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+
+            <!-- Notas especiales -->
+            <div class="col-12">
+              <div class="info-card">
+                <h3 class="card-title">
+                  <i class="bi bi-pencil-square"></i>
+                  NOTAS ESPECIALES
+                </h3>
+                <textarea 
+                  class="form-control reserva-textarea" 
+                  rows="3" 
+                  [value]="reservaData.notas()"
+                  (input)="onNotasChange($event)"
+                  placeholder="Ej. Celebración de aniversario. Preferencia por zona tranquila."></textarea>
+              </div>
+            </div>
+
+            <!-- Botones -->
+            <div class="col-12">
+              <div class="actions-buttons">
+                <button class="btn-cancelar" (click)="cancelarReserva()">
+                  <i class="bi bi-x-circle me-2"></i>CANCELAR
+                </button>
+                <button 
+                  class="btn-reservar" 
+                  (click)="guardarReserva()"
+                  [disabled]="!isReservaValid() || cargandoReserva()">
+                  @if (cargandoReserva()) {
+                    <span class="spinner-border spinner-border-sm me-2"></span>
+                  }
+                  <i class="bi bi-check-circle me-2"></i>
+                  {{ cargandoReserva() ? 'PROCESANDO...' : 'RESERVAR MESA' }}
+                </button>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
     </div>
+  </div>
 </section>
 
 <!-- Footer -->
 <footer class="footer">
-    <div class="container">
-        <div class="row">
-            <div class="col-md-4 mb-4">
-                <h5>Visítanos en Huancayo</h5>
-                <p>Te esperamos en el corazón de la ciudad para brindarte una experiencia Nikkei inigualable.</p>
-                <p class="address">Jr Ayacucho 464 - interior, Huancayo, Perú</p>
-            </div>
-            <div class="col-md-4 mb-4">
-                <h5>CONTACTO</h5>
-                <p>+51 972 516 519</p>
-                <p>harunikkeio@gmail.com</p>
-                <p>Lun-Sab: 1pm - 11pm</p>
-            </div>
-            <div class="col-md-4 mb-4">
-                <h5>Enlaces</h5>
-                <ul class="list-unstyled">
-                    <li><a routerLink="/menu">HARU NIKKEI</a></li>
-                    <li><a routerLink="/extras">EXTRAS</a></li>
-                    <li><a href="#">CONTÁCTANOS</a></li>
-                    <li><a href="#">POLITICAS Y PRIVACIDAD</a></li>
-                </ul>
-            </div>
-        </div>
-        <hr>
-        <div class="text-center">
-            <p>&copy; {{ currentYear }} HARU Comida Fusión Nikkei - Huancayo. Todos los derechos reservados.</p>
-        </div>
+  <div class="container">
+    <div class="row">
+      <div class="col-md-4 mb-4">
+        <h5>Visítanos en Huancayo</h5>
+        <p>Te esperamos en el corazón de la ciudad para brindarte una experiencia Nikkei inigualable.</p>
+        <p class="address">Jr Ayacucho 464 - interior, Huancayo, Perú</p>
+      </div>
+      <div class="col-md-4 mb-4">
+        <h5>CONTACTO</h5>
+        <p>+51 972 516 519</p>
+        <p>harunikkeio@gmail.com</p>
+        <p>Lun-Sab: 1pm - 11pm</p>
+      </div>
+      <div class="col-md-4 mb-4">
+        <h5>Enlaces</h5>
+        <ul class="list-unstyled">
+          <li><a routerLink="/menu">HARU NIKKEI</a></li>
+          <li><a routerLink="/extras">EXTRAS</a></li>
+          <li><a href="#">CONTÁCTANOS</a></li>
+          <li><a href="#">POLITICAS Y PRIVACIDAD</a></li>
+        </ul>
+      </div>
     </div>
+    <hr>
+    <div class="text-center">
+      <p>&copy; {{ currentYear }} HARU Comida Fusión Nikkei - Huancayo. Todos los derechos reservados.</p>
+    </div>
+  </div>
 </footer>

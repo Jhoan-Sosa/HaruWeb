@@ -1,7 +1,6 @@
-import { Component, inject } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth';
 import { Firestore, doc, setDoc } from '@angular/fire/firestore';
 import Swal from 'sweetalert2';
@@ -9,7 +8,7 @@ import Swal from 'sweetalert2';
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule],
   templateUrl: './register.html',
   styleUrls: ['./register.css']
 })
@@ -17,127 +16,139 @@ export class RegisterComponent {
   private authService = inject(AuthService);
   private router = inject(Router);
   private firestore = inject(Firestore);
-  
-  name = '';
-  email = '';
-  phone = '';
-  password = '';
-  dni = '';
-  address = '';
-  acceptTerms = false;
-  loading = false;
 
+  // ========== SIGNALS ==========
+  name = signal<string>('');
+  email = signal<string>('');
+  phone = signal<string>('');
+  password = signal<string>('');
+  dni = signal<string>('');
+  address = signal<string>('');
+  acceptTerms = signal<boolean>(false);
+  loading = signal<boolean>(false);
+  errorMessage = signal<string>('');
+
+  // ========== COMPUTED SIGNALS ==========
+  isFormValid = computed(() => {
+    const nameValid = this.name().length >= 3;
+    const emailValid = this.email().includes('@') && this.email().length > 5;
+    const phoneValid = this.phone().length >= 9;
+    const passwordValid = this.password().length >= 6;
+    const dniValid = this.dni().length >= 8;
+    const termsAccepted = this.acceptTerms();
+
+    return nameValid && emailValid && phoneValid && passwordValid && dniValid && termsAccepted && !this.loading();
+  });
+
+  // ========== EVENT HANDLERS ==========
+  onNameChange(event: Event) {
+    const input = event.target as HTMLInputElement;
+    this.name.set(input.value);
+  }
+
+  onEmailChange(event: Event) {
+    const input = event.target as HTMLInputElement;
+    this.email.set(input.value);
+  }
+
+  onPhoneChange(event: Event) {
+    const input = event.target as HTMLInputElement;
+    this.phone.set(input.value);
+  }
+
+  onPasswordChange(event: Event) {
+    const input = event.target as HTMLInputElement;
+    this.password.set(input.value);
+  }
+
+  onDniChange(event: Event) {
+    const input = event.target as HTMLInputElement;
+    this.dni.set(input.value);
+  }
+
+  onAddressChange(event: Event) {
+    const input = event.target as HTMLInputElement;
+    this.address.set(input.value);
+  }
+
+  onTermsChange(event: Event) {
+    const input = event.target as HTMLInputElement;
+    this.acceptTerms.set(input.checked);
+  }
+
+  // ========== SUBMIT ==========
   async onSubmit() {
-    // Validaciones
-    if (!this.dni || !this.name || !this.email || !this.phone || !this.password) {
-      Swal.fire({
+    if (!this.isFormValid()) {
+      this.errorMessage.set('Por favor completa todos los campos correctamente');
+      await Swal.fire({
         title: 'Campos incompletos',
-        text: 'Por favor completa todos los campos',
+        text: 'Por favor completa todos los campos correctamente',
         icon: 'error',
-        toast: true,
-        position: 'top-end',
-        showConfirmButton: false,
-        timer: 3000,
-        timerProgressBar: true,
         background: '#1e1e1e',
         color: '#E1E2E5'
       });
       return;
     }
 
-    if (!this.acceptTerms) {
-      Swal.fire({
-        title: 'Términos no aceptados',
-        text: 'Debes aceptar los términos y condiciones',
-        icon: 'error',
-        toast: true,
-        position: 'top-end',
-        showConfirmButton: false,
-        timer: 3000,
-        timerProgressBar: true,
-        background: '#1e1e1e',
-        color: '#E1E2E5'
-      });
-      return;
-    }
-
-    if (this.password.length < 6) {
-      Swal.fire({
-        title: 'Contraseña débil',
-        text: 'La contraseña debe tener al menos 6 caracteres',
-        icon: 'error',
-        toast: true,
-        position: 'top-end',
-        showConfirmButton: false,
-        timer: 3000,
-        timerProgressBar: true,
-        background: '#1e1e1e',
-        color: '#E1E2E5'
-      });
-      return;
-    }
-
-    this.loading = true;
+    this.loading.set(true);
+    this.errorMessage.set('');
 
     try {
-      // 1. Crear usuario en Firebase Authentication
-      const credential = await this.authService.register(this.email, this.password, this.name, this.phone);
-      
-      // 2. Guardar datos adicionales en Firestore (colección 'usuarios')
-      // En register.component.ts, asegúrate que el documento se guarde con el UID correcto
+      const credential = await this.authService.register(
+        this.email(),
+        this.password(),
+        this.name(),
+        this.phone(),
+        this.dni(),
+        this.address()
+      );
+
       await setDoc(doc(this.firestore, 'usuarios', credential.user.uid), {
         uid: credential.user.uid,
-        dni: this.dni,
-        nombre: this.name,
-        email: this.email,
-        telefono: this.phone,
-        direccion: this.address || '',
-        fechaRegistro: new Date().toISOString()
+        dni: this.dni(),
+        nombre: this.name(),
+        email: this.email(),
+        telefono: this.phone(),
+        direccion: this.address() || '',
+        fechaRegistro: new Date().toISOString(),
+        role: 'client'
       });
 
-      // 3. ✅ GUARDAR DATOS EN LOCALSTORAGE PARA EL PERFIL
       const userData = {
-        name: this.name,
-        email: this.email,
-        phone: this.phone,
-        address: this.address || '',
-        dni: this.dni
+        name: this.name(),
+        email: this.email(),
+        phone: this.phone(),
+        address: this.address() || '',
+        dni: this.dni()
       };
       localStorage.setItem('haru_user', JSON.stringify(userData));
 
-      Swal.fire({
+      await Swal.fire({
         title: '¡Registro exitoso!',
         text: 'Tu cuenta ha sido creada correctamente',
         icon: 'success',
-        toast: true,
-        position: 'top-end',
-        showConfirmButton: false,
-        timer: 3000,
-        timerProgressBar: true,
         background: '#1e1e1e',
-        color: '#E1E2E5'
+        color: '#E1E2E5',
+        timer: 3000,
+        showConfirmButton: false
       });
-      
+
       this.router.navigate(['/menu']);
     } catch (error: any) {
       let mensaje = 'Error al crear la cuenta';
       if (error.code === 'auth/email-already-in-use') {
         mensaje = 'Este correo ya está registrado';
       }
-      Swal.fire({
+      this.errorMessage.set(mensaje);
+      await Swal.fire({
         title: 'Error',
         text: mensaje,
         icon: 'error',
-        toast: true,
-        position: 'top-end',
-        showConfirmButton: false,
-        timer: 3000,
-        timerProgressBar: true,
         background: '#1e1e1e',
         color: '#E1E2E5'
       });
     } finally {
-      this.loading = false;
+      this.loading.set(false);
     }
   }
 }

@@ -1,6 +1,5 @@
-import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { Component, inject, signal, computed, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { CartService, CartItem } from '../../services/cart';
 import { AuthService } from '../../services/auth';
@@ -12,7 +11,7 @@ import Swal from 'sweetalert2';
 @Component({
   selector: 'app-checkout',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule],  // ← SIN FormsModule
   templateUrl: './checkout.html',
   styleUrls: ['./checkout.css']
 })
@@ -23,45 +22,145 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   private apiService = inject(ApiService);
   private userService = inject(UserService);
   private cdr = inject(ChangeDetectorRef);
+
+  // ========== SIGNALS ==========
+  userName = signal<string>('');
+  currentYear = new Date().getFullYear();
+  cartItemCount = signal<number>(0);
+  activeTab = signal<string>('');
+  deliveryMethod = signal<string>('delivery');
+  paymentMethod = signal<string>('yape');
+  yapeNumber = signal<string>('');
+  orderItems = signal<CartItem[]>([]);
+  loading = signal<boolean>(false);
+
+  // ========== DELIVERY DATA SIGNALS ==========
+  deliveryData = {
+    fullName: signal<string>(''),
+    dni: signal<string>(''),
+    address: signal<string>(''),
+    phone: signal<string>('+51'),
+    instructions: signal<string>('')
+  };
+
+  // ========== CARD DATA SIGNALS ==========
+  cardData = {
+    number: signal<string>(''),
+    expiry: signal<string>(''),
+    cvv: signal<string>('')
+  };
+
+  // ========== COMPUTED SIGNALS ==========
+  subtotal = computed(() => this.cartService.getTotal());
+
+  deliveryCost = signal<number>(5.00);
+
+  total = computed(() => {
+    return this.subtotal() + (this.deliveryMethod() === 'delivery' ? this.deliveryCost() : 0);
+  });
+
+  isFormValid = computed(() => {
+    const nameValid = this.deliveryData.fullName().length >= 3;
+    const phoneValid = this.deliveryData.phone().replace(/\s/g, '').length >= 9;
+    const dniValid = this.deliveryData.dni().replace(/\s/g, '').length >= 8;
+    const addressValid = this.deliveryMethod() === 'pickup' || this.deliveryData.address().length >= 5;
+    const yapeValid = this.paymentMethod() === 'yape' 
+      ? this.yapeNumber().replace(/\s/g, '').length >= 9 
+      : true;
+    const cardValid = this.paymentMethod() === 'card' 
+      ? this.cardData.number().replace(/\s/g, '').length >= 16 
+      : true;
+    const cardExpiryValid = this.paymentMethod() === 'card' 
+      ? this.cardData.expiry().length >= 5 
+      : true;
+    const cardCvvValid = this.paymentMethod() === 'card' 
+      ? this.cardData.cvv().length >= 3 
+      : true;
+    
+    return nameValid && phoneValid && dniValid && addressValid && 
+           yapeValid && cardValid && cardExpiryValid && cardCvvValid && 
+           !this.loading() && this.orderItems().length > 0;
+  });
+
+  // ========== SUBSCRIPTION ==========
   private cartSubscription: Subscription | null = null;
 
-  deliveryData = {
-    fullName: '',
-    dni: '',
-    address: '',
-    phone: '+51',
-    instructions: ''
-  };
+  // ========== EVENT HANDLERS ==========
+  onFullNameChange(event: Event) {
+    const input = event.target as HTMLInputElement;
+    this.deliveryData.fullName.set(input.value);
+  }
 
-  paymentMethod: string = 'yape';
-  deliveryMethod: string = 'delivery';
+  onDniChange(event: Event) {
+    const input = event.target as HTMLInputElement;
+    let value = input.value.replace(/\D/g, '');
+    if (value.length > 8) value = value.slice(0, 8);
+    this.deliveryData.dni.set(value);
+  }
 
-  cardData = {
-    number: '',
-    expiry: '',
-    cvv: ''
-  };
+  onAddressChange(event: Event) {
+    const input = event.target as HTMLInputElement;
+    this.deliveryData.address.set(input.value);
+  }
 
-  yapeNumber: string = '';
-  orderItems: CartItem[] = [];
-  deliveryCost: number = 5.00;
+  onPhoneChange(event: Event) {
+    const input = event.target as HTMLInputElement;
+    let value = input.value.replace(/\D/g, '');
+    if (value.length > 9) value = value.slice(0, 9);
+    this.deliveryData.phone.set('+51 ' + value);
+  }
 
-  userName: string = '';
-  currentYear: number = new Date().getFullYear();
-  cartItemCount: number = 0;
-  activeTab: string = '';
+  onInstructionsChange(event: Event) {
+    const input = event.target as HTMLInputElement;
+    this.deliveryData.instructions.set(input.value);
+  }
 
+  onYapeNumberChange(event: Event) {
+    const input = event.target as HTMLInputElement;
+    let value = input.value.replace(/\D/g, '');
+    if (value.length > 9) value = value.slice(0, 9);
+    this.yapeNumber.set(value);
+  }
+
+  onCardNumberChange(event: Event) {
+    const input = event.target as HTMLInputElement;
+    let value = input.value.replace(/\s/g, '');
+    value = value.replace(/\D/g, '');
+    if (value.length > 16) value = value.slice(0, 16);
+    this.cardData.number.set(value.replace(/(\d{4})/g, '$1 ').trim());
+  }
+
+  onCardExpiryChange(event: Event) {
+    const input = event.target as HTMLInputElement;
+    let value = input.value.replace(/\D/g, '');
+    if (value.length > 4) value = value.slice(0, 4);
+    if (value.length >= 2) {
+      this.cardData.expiry.set(value.slice(0, 2) + '/' + value.slice(2));
+    } else {
+      this.cardData.expiry.set(value);
+    }
+  }
+
+  onCardCvvChange(event: Event) {
+    const input = event.target as HTMLInputElement;
+    let value = input.value.replace(/\D/g, '');
+    if (value.length > 4) value = value.slice(0, 4);
+    this.cardData.cvv.set(value);
+  }
+
+  // ========== INIT ==========
   ngOnInit() {
     this.userService.userName$.subscribe(name => {
-      this.userName = name;
+      this.userName.set(name);
       this.cdr.detectChanges();
     });
     
     this.cartSubscription = this.cartService.cart$.subscribe(items => {
-      this.orderItems = items;
-      this.cartItemCount = this.cartService.getItemCount();
+      this.orderItems.set(items);
+      this.cartItemCount.set(this.cartService.getItemCount());
       this.cdr.detectChanges();
     });
+    
     this.loadUserData();
   }
 
@@ -76,14 +175,17 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     if (userStr) {
       try {
         const user = JSON.parse(userStr);
-        this.deliveryData.fullName = user.name || '';
-        this.deliveryData.phone = user.phone || '+51';
+        this.deliveryData.fullName.set(user.name || '');
+        this.deliveryData.phone.set(user.phone || '+51');
+        this.deliveryData.dni.set(user.dni || '');
+        this.deliveryData.address.set(user.address || '');
       } catch (e) { }
     }
   }
 
+  // ========== NAVEGACIÓN ==========
   setActiveTab(tab: string) {
-    this.activeTab = tab;
+    this.activeTab.set(tab);
   }
 
   scrollToCategories() {
@@ -122,65 +224,65 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     this.router.navigate(['/login']);
   }
 
-  get subtotal(): number {
-    return this.cartService.getTotal();
+  goBack() {
+    this.router.navigate(['/cart']);
   }
 
-  get total(): number {
-    return this.subtotal + (this.deliveryMethod === 'delivery' ? this.deliveryCost : 0);
-  }
-
+  // ========== SUBMIT ==========
   async onSubmit() {
-    // Validaciones
-    if (!this.deliveryData.fullName.trim()) {
-      await Swal.fire({ icon: 'error', title: 'Campo requerido', text: 'Ingresa tu nombre completo', confirmButtonColor: '#DA291C', background: '#1e1e1e', color: '#E1E2E5' });
-      return;
-    }
-    if (!this.deliveryData.dni.trim() || this.deliveryData.dni.length < 8) {
-      await Swal.fire({ icon: 'error', title: 'DNI inválido', text: 'Ingresa un DNI válido (8 dígitos)', confirmButtonColor: '#DA291C', background: '#1e1e1e', color: '#E1E2E5' });
-      return;
-    }
-    if (!this.deliveryData.phone.trim()) {
-      await Swal.fire({ icon: 'error', title: 'Campo requerido', text: 'Ingresa tu número de teléfono', confirmButtonColor: '#DA291C', background: '#1e1e1e', color: '#E1E2E5' });
-      return;
-    }
-
-    if (this.deliveryMethod === 'delivery' && !this.deliveryData.address.trim()) {
-      await Swal.fire({ icon: 'error', title: 'Dirección requerida', text: 'Ingresa tu dirección de envío', confirmButtonColor: '#DA291C', background: '#1e1e1e', color: '#E1E2E5' });
+    if (!this.isFormValid()) {
+      await Swal.fire({
+        icon: 'error',
+        title: 'Campos incompletos',
+        text: 'Por favor, completa todos los campos correctamente.',
+        confirmButtonColor: '#DA291C',
+        background: '#1e1e1e',
+        color: '#E1E2E5'
+      });
       return;
     }
 
-    if (this.paymentMethod === 'yape') {
-      if (!this.yapeNumber.trim() || this.yapeNumber.replace(/\s/g, '').length < 9) {
-        await Swal.fire({ icon: 'error', title: 'Número inválido', text: 'Ingresa un número de celular válido (9 dígitos)', confirmButtonColor: '#DA291C', background: '#1e1e1e', color: '#E1E2E5' });
-        return;
-      }
-    }
-
-    if (this.paymentMethod === 'card') {
-      const cardNumberClean = this.cardData.number.replace(/\s/g, '');
-      if (!cardNumberClean || cardNumberClean.length < 16) {
-        await Swal.fire({ icon: 'error', title: 'Tarjeta inválida', text: 'Ingresa un número de tarjeta válido', confirmButtonColor: '#DA291C', background: '#1e1e1e', color: '#E1E2E5' });
-        return;
-      }
-      if (!this.cardData.expiry || this.cardData.expiry.length < 5) {
-        await Swal.fire({ icon: 'error', title: 'Fecha inválida', text: 'Ingresa la fecha de expiración (MM/YY)', confirmButtonColor: '#DA291C', background: '#1e1e1e', color: '#E1E2E5' });
-        return;
-      }
-      if (!this.cardData.cvv || this.cardData.cvv.length < 3) {
-        await Swal.fire({ icon: 'error', title: 'CVV inválido', text: 'Ingresa el CVV de tu tarjeta', confirmButtonColor: '#DA291C', background: '#1e1e1e', color: '#E1E2E5' });
-        return;
-      }
-    }
-
-    if (this.orderItems.length === 0) {
-      await Swal.fire({ icon: 'warning', title: 'Carrito vacío', text: 'No hay productos en tu carrito.', confirmButtonColor: '#DA291C', background: '#1e1e1e', color: '#E1E2E5' });
+    // Validaciones específicas
+    if (this.deliveryMethod() === 'delivery' && !this.deliveryData.address()) {
+      await Swal.fire({
+        icon: 'error',
+        title: 'Dirección requerida',
+        text: 'Ingresa tu dirección de envío',
+        confirmButtonColor: '#DA291C',
+        background: '#1e1e1e',
+        color: '#E1E2E5'
+      });
       return;
     }
 
-    const paymentMethodName = this.paymentMethod === 'yape' ? 'Yape / Plin' : 'Tarjeta de Crédito/Débito';
-    const deliveryTypeName = this.deliveryMethod === 'delivery' ? 'Delivery a domicilio' : 'Recojo en tienda';
+    if (this.paymentMethod() === 'yape' && this.yapeNumber().length < 9) {
+      await Swal.fire({
+        icon: 'error',
+        title: 'Número inválido',
+        text: 'Ingresa un número de celular válido (9 dígitos)',
+        confirmButtonColor: '#DA291C',
+        background: '#1e1e1e',
+        color: '#E1E2E5'
+      });
+      return;
+    }
 
+    if (this.orderItems().length === 0) {
+      await Swal.fire({
+        icon: 'warning',
+        title: 'Carrito vacío',
+        text: 'No hay productos en tu carrito.',
+        confirmButtonColor: '#DA291C',
+        background: '#1e1e1e',
+        color: '#E1E2E5'
+      });
+      return;
+    }
+
+    const paymentMethodName = this.paymentMethod() === 'yape' ? 'Yape / Plin' : 'Tarjeta de Crédito/Débito';
+    const deliveryTypeName = this.deliveryMethod() === 'delivery' ? 'Delivery a domicilio' : 'Recojo en tienda';
+
+    // Confirmación
     const result = await Swal.fire({
       title: '<span style="color: #DA291C;">Confirmar Pedido</span>',
       html: `<div style="text-align: left;">
@@ -196,7 +298,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
         </div>
         <div style="background-color: #2a2a2a; border-radius: 12px; padding: 15px; margin-bottom: 15px;">
           <div style="color: #DA291C; font-weight: 600; margin-bottom: 10px;">Resumen del pedido</div>
-          ${this.orderItems.map(item => `
+          ${this.orderItems().map(item => `
             <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.1);">
               <span style="color: #E1E2E5;">${item.nombre} <span style="color: #8a8d91;">x${item.cantidad}</span></span>
               <span style="color: #DA291C;">S/ ${(item.precio * item.cantidad).toFixed(2)}</span>
@@ -204,17 +306,17 @@ export class CheckoutComponent implements OnInit, OnDestroy {
           `).join('')}
           <div style="display: flex; justify-content: space-between; margin-top: 12px; padding-top: 12px; border-top: 2px solid #DA291C;">
             <span style="color: #E1E2E5; font-weight: 700;">TOTAL</span>
-            <span style="color: #DA291C; font-weight: 700;">S/ ${this.total.toFixed(2)}</span>
+            <span style="color: #DA291C; font-weight: 700;">S/ ${this.total().toFixed(2)}</span>
           </div>
         </div>
         <div style="background-color: rgba(218,41,28,0.15); border-radius: 12px; padding: 12px;">
           <div style="display: flex; justify-content: space-between;">
             <span style="color: #8a8d91;">Cliente:</span>
-            <span style="color: #E1E2E5;">${this.deliveryData.fullName}</span>
+            <span style="color: #E1E2E5;">${this.deliveryData.fullName()}</span>
           </div>
           <div style="display: flex; justify-content: space-between; margin-top: 5px;">
             <span style="color: #8a8d91;">Teléfono:</span>
-            <span style="color: #E1E2E5;">${this.deliveryData.phone}</span>
+            <span style="color: #E1E2E5;">${this.deliveryData.phone()}</span>
           </div>
         </div>
       </div>`,
@@ -232,26 +334,35 @@ export class CheckoutComponent implements OnInit, OnDestroy {
 
     const currentUser = this.authService.getCurrentUser();
     if (!currentUser) {
-      await Swal.fire({ icon: 'error', title: 'Error', text: 'Debes iniciar sesión para realizar un pedido', confirmButtonColor: '#DA291C', background: '#1e1e1e', color: '#E1E2E5' });
+      await Swal.fire({
+        icon: 'error',
+        title: 'Error',
+        text: 'Debes iniciar sesión para realizar un pedido',
+        confirmButtonColor: '#DA291C',
+        background: '#1e1e1e',
+        color: '#E1E2E5'
+      });
       return;
     }
 
+    this.loading.set(true);
+
     const pedidoData = {
       usuarioId: currentUser.uid,
-      subtotal: this.subtotal,
-      costoEnvio: this.deliveryMethod === 'delivery' ? this.deliveryCost : 0,
-      total: this.total,
-      metodoEntrega: this.deliveryMethod,
-      metodoPago: this.paymentMethod,
+      subtotal: this.subtotal(),
+      costoEnvio: this.deliveryMethod() === 'delivery' ? this.deliveryCost() : 0,
+      total: this.total(),
+      metodoEntrega: this.deliveryMethod(),
+      metodoPago: this.paymentMethod(),
       datosEntrega: {
-        nombreCompleto: this.deliveryData.fullName,
-        dni: this.deliveryData.dni,
-        direccion: this.deliveryData.address,
-        telefono: this.deliveryData.phone,
-        instrucciones: this.deliveryData.instructions || ''
+        nombreCompleto: this.deliveryData.fullName(),
+        dni: this.deliveryData.dni(),
+        direccion: this.deliveryData.address(),
+        telefono: this.deliveryData.phone(),
+        instrucciones: this.deliveryData.instructions() || ''
       },
       estado: "pending",
-      items: this.orderItems.map(item => ({
+      items: this.orderItems().map(item => ({
         productoId: item.id,
         cantidad: item.cantidad,
         precioUnitario: item.precio,
@@ -269,6 +380,8 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       });
 
       this.cartService.clearCart();
+
+      this.loading.set(false);
 
       await Swal.fire({
         icon: 'success',
@@ -289,6 +402,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       this.router.navigate(['/orders']);
 
     } catch (error) {
+      this.loading.set(false);
       console.error('Error al crear pedido:', error);
       await Swal.fire({
         icon: 'error',
@@ -298,26 +412,6 @@ export class CheckoutComponent implements OnInit, OnDestroy {
         background: '#1e1e1e',
         color: '#E1E2E5'
       });
-    }
-  }
-
-  goBack() {
-    this.router.navigate(['/cart']);
-  }
-
-  formatCardNumber(event: any) {
-    let value = event.target.value.replace(/\s/g, '');
-    if (value.length > 16) value = value.slice(0, 16);
-    this.cardData.number = value.replace(/(\d{4})/g, '$1 ').trim();
-  }
-
-  formatExpiry(event: any) {
-    let value = event.target.value.replace(/\//g, '');
-    if (value.length > 4) value = value.slice(0, 4);
-    if (value.length >= 2) {
-      this.cardData.expiry = value.slice(0, 2) + '/' + value.slice(2);
-    } else {
-      this.cardData.expiry = value;
     }
   }
 }

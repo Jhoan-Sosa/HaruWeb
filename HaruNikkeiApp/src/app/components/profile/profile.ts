@@ -1,10 +1,8 @@
-import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, inject, OnInit, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth';
 import { CartService } from '../../services/cart';
-import { ApiService } from '../../services/api';
 import { UserService } from '../../services/user';
 import { Firestore, doc, getDoc, updateDoc, setDoc } from '@angular/fire/firestore';
 import Swal from 'sweetalert2';
@@ -12,7 +10,7 @@ import Swal from 'sweetalert2';
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, RouterLink],  // ← NO FormsModule
   templateUrl: './profile.html',
   styleUrls: ['./profile.css']
 })
@@ -20,72 +18,125 @@ export class ProfileComponent implements OnInit {
   private router = inject(Router);
   private authService = inject(AuthService);
   private cartService = inject(CartService);
-  private apiService = inject(ApiService);
   private userService = inject(UserService);
   private firestore = inject(Firestore);
-  private cdr = inject(ChangeDetectorRef);
 
-  userName: string = '';
-  currentYear: number = new Date().getFullYear();
-  cartItemCount: number = 0;
-  activeTab: string = '';
-  isEditing: boolean = false;
-  isChangingPassword: boolean = false;
-  loading: boolean = false;
+  // ========== SIGNALS ==========
+  userName = signal<string>('');
+  currentYear = new Date().getFullYear();
+  cartItemCount = signal<number>(0);
+  isEditing = signal<boolean>(false);
+  isChangingPassword = signal<boolean>(false);
+  loading = signal<boolean>(false);
 
+  // ========== USER DATA SIGNALS ==========
   userData = {
-    uid: '',
-    fullName: '',
-    email: '',
-    phone: '',
-    address: '',
-    dni: ''
+    uid: signal<string>(''),
+    fullName: signal<string>(''),
+    email: signal<string>(''),
+    phone: signal<string>(''),
+    address: signal<string>(''),
+    dni: signal<string>('')
   };
 
+  // ========== PASSWORD DATA SIGNALS ==========
   passwordData = {
-    current: '',
-    new: '',
-    confirm: ''
+    current: signal<string>(''),
+    new: signal<string>(''),
+    confirm: signal<string>('')
   };
+
+  // ========== COMPUTED SIGNALS ==========
+  isFormValid = computed(() => {
+    return this.userData.fullName().length >= 3 &&
+           this.userData.phone().length >= 9 &&
+           this.userData.dni().length >= 8;
+  });
+
+  isPasswordValid = computed(() => {
+    return this.passwordData.current().length >= 6 &&
+           this.passwordData.new().length >= 6 &&
+           this.passwordData.confirm().length >= 6 &&
+           this.passwordData.new() === this.passwordData.confirm();
+  });
 
   async ngOnInit() {
-    // Suscribirse al nombre del usuario PRIMERO
     this.userService.userName$.subscribe(name => {
-      this.userName = name;
-      this.cdr.detectChanges();
+      this.userName.set(name);
     });
-
     await this.loadUserData();
-    this.cartItemCount = this.cartService.getItemCount();
+    this.cartItemCount.set(this.cartService.getItemCount());
   }
 
+  // ========== EVENT HANDLERS ==========
+  onFullNameChange(event: Event) {
+    const input = event.target as HTMLInputElement;
+    this.userData.fullName.set(input.value);
+  }
+
+  onPhoneChange(event: Event) {
+    const input = event.target as HTMLInputElement;
+    this.userData.phone.set(input.value);
+  }
+
+  onEmailChange(event: Event) {
+    const input = event.target as HTMLInputElement;
+    this.userData.email.set(input.value);
+  }
+
+  onAddressChange(event: Event) {
+    const input = event.target as HTMLInputElement;
+    this.userData.address.set(input.value);
+  }
+
+  onDniChange(event: Event) {
+    const input = event.target as HTMLInputElement;
+    this.userData.dni.set(input.value);
+  }
+
+  onCurrentPasswordChange(event: Event) {
+    const input = event.target as HTMLInputElement;
+    this.passwordData.current.set(input.value);
+  }
+
+  onNewPasswordChange(event: Event) {
+    const input = event.target as HTMLInputElement;
+    this.passwordData.new.set(input.value);
+  }
+
+  onConfirmPasswordChange(event: Event) {
+    const input = event.target as HTMLInputElement;
+    this.passwordData.confirm.set(input.value);
+  }
+
+  // ========== LOAD DATA ==========
   async loadUserData() {
     const currentUser = this.authService.getCurrentUser();
-
+    
     if (currentUser) {
-      this.userData.uid = currentUser.uid;
-      this.userData.email = currentUser.email || '';
-
+      this.userData.uid.set(currentUser.uid);
+      this.userData.email.set(currentUser.email || '');
+      
       const localUserStr = localStorage.getItem('haru_user');
       if (localUserStr) {
         try {
           const localUser = JSON.parse(localUserStr);
-          this.userData.fullName = localUser.name || '';
-          this.userData.phone = localUser.phone || '+51';
-          this.userData.address = localUser.address || '';
-          this.userData.dni = localUser.dni || '';
-        } catch (e) { }
+          this.userData.fullName.set(localUser.name || '');
+          this.userData.phone.set(localUser.phone || '+51');
+          this.userData.address.set(localUser.address || '');
+          this.userData.dni.set(localUser.dni || '');
+        } catch (e) {}
       }
-
+      
       try {
         const userDocRef = doc(this.firestore, 'usuarios', currentUser.uid);
         const userDoc = await getDoc(userDocRef);
         if (userDoc.exists()) {
           const firestoreData = userDoc.data();
-          this.userData.fullName = firestoreData['nombre'] || this.userData.fullName;
-          this.userData.phone = firestoreData['telefono'] || this.userData.phone;
-          this.userData.address = firestoreData['direccion'] || this.userData.address;
-          this.userData.dni = firestoreData['dni'] || this.userData.dni;
+          this.userData.fullName.set(firestoreData['nombre'] || this.userData.fullName());
+          this.userData.phone.set(firestoreData['telefono'] || this.userData.phone());
+          this.userData.address.set(firestoreData['direccion'] || this.userData.address());
+          this.userData.dni.set(firestoreData['dni'] || this.userData.dni());
           this.saveToLocalStorage();
         }
       } catch (e) {
@@ -96,28 +147,29 @@ export class ProfileComponent implements OnInit {
 
   saveToLocalStorage() {
     const userData = {
-      name: this.userData.fullName,
-      email: this.userData.email,
-      phone: this.userData.phone,
-      address: this.userData.address,
-      dni: this.userData.dni,
-      uid: this.userData.uid
+      name: this.userData.fullName(),
+      email: this.userData.email(),
+      phone: this.userData.phone(),
+      address: this.userData.address(),
+      dni: this.userData.dni(),
+      uid: this.userData.uid()
     };
     localStorage.setItem('haru_user', JSON.stringify(userData));
   }
 
+  // ========== ACTIONS ==========
   enableEdit() {
-    this.isEditing = true;
+    this.isEditing.set(true);
   }
 
   cancelEdit() {
-    this.isEditing = false;
+    this.isEditing.set(false);
     this.loadUserData();
   }
 
   async saveChanges() {
     const currentUser = this.authService.getCurrentUser();
-
+    
     if (!currentUser) {
       await Swal.fire({
         icon: 'error',
@@ -130,36 +182,38 @@ export class ProfileComponent implements OnInit {
       return;
     }
 
-    this.loading = true;
-
+    if (!this.isFormValid()) {
+      await Swal.fire({
+        icon: 'error',
+        title: 'Datos inválidos',
+        text: 'Por favor, completa todos los campos correctamente.',
+        confirmButtonColor: '#DA291C',
+        background: '#1e1e1e',
+        color: '#E1E2E5'
+      });
+      return;
+    }
+    
+    this.loading.set(true);
+    
     try {
       const userDocRef = doc(this.firestore, 'usuarios', currentUser.uid);
-      const userDoc = await getDoc(userDocRef);
-
+      
       const userDataToSave = {
-        nombre: this.userData.fullName,
-        telefono: this.userData.phone,
-        direccion: this.userData.address,
-        dni: this.userData.dni,
-        email: this.userData.email,
+        nombre: this.userData.fullName(),
+        telefono: this.userData.phone(),
+        direccion: this.userData.address(),
+        dni: this.userData.dni(),
+        email: this.userData.email(),
         updatedAt: new Date().toISOString()
       };
-
-      if (userDoc.exists()) {
-        await updateDoc(userDocRef, userDataToSave);
-      } else {
-        await setDoc(userDocRef, {
-          ...userDataToSave,
-          uid: currentUser.uid,
-          fechaRegistro: new Date().toISOString()
-        });
-      }
-
+      
+      await updateDoc(userDocRef, userDataToSave);
       this.saveToLocalStorage();
-      this.userService.refresh(); // Refrescar el nombre en toda la app
-      this.isEditing = false;
-      this.loading = false;
-
+      this.userService.refresh();
+      this.isEditing.set(false);
+      this.loading.set(false);
+      
       await Swal.fire({
         icon: 'success',
         title: '<span style="color: #DA291C;"><i class="bi bi-check2-circle"></i> Datos actualizados</span>',
@@ -171,7 +225,7 @@ export class ProfileComponent implements OnInit {
         showConfirmButton: false
       });
     } catch (error) {
-      this.loading = false;
+      this.loading.set(false);
       console.error('Error al guardar:', error);
       await Swal.fire({
         icon: 'error',
@@ -185,43 +239,20 @@ export class ProfileComponent implements OnInit {
   }
 
   togglePasswordChange() {
-    this.isChangingPassword = !this.isChangingPassword;
-    if (!this.isChangingPassword) {
-      this.passwordData = { current: '', new: '', confirm: '' };
+    this.isChangingPassword.set(!this.isChangingPassword());
+    if (!this.isChangingPassword()) {
+      this.passwordData.current.set('');
+      this.passwordData.new.set('');
+      this.passwordData.confirm.set('');
     }
   }
 
   async changePassword() {
-    // Validaciones
-    if (!this.passwordData.current || !this.passwordData.new || !this.passwordData.confirm) {
+    if (!this.isPasswordValid()) {
       await Swal.fire({
         icon: 'error',
-        title: 'Campos incompletos',
-        text: 'Por favor, completa todos los campos para cambiar tu contraseña.',
-        confirmButtonColor: '#DA291C',
-        background: '#1e1e1e',
-        color: '#E1E2E5'
-      });
-      return;
-    }
-
-    if (this.passwordData.new.length < 6) {
-      await Swal.fire({
-        icon: 'error',
-        title: 'Contraseña débil',
-        text: 'La nueva contraseña debe tener al menos 6 caracteres.',
-        confirmButtonColor: '#DA291C',
-        background: '#1e1e1e',
-        color: '#E1E2E5'
-      });
-      return;
-    }
-
-    if (this.passwordData.new !== this.passwordData.confirm) {
-      await Swal.fire({
-        icon: 'error',
-        title: 'Contraseñas no coinciden',
-        text: 'La nueva contraseña y la confirmación no son iguales.',
+        title: 'Contraseña inválida',
+        text: 'La nueva contraseña debe tener al menos 6 caracteres y coincidir.',
         confirmButtonColor: '#DA291C',
         background: '#1e1e1e',
         color: '#E1E2E5'
@@ -242,23 +273,15 @@ export class ProfileComponent implements OnInit {
       return;
     }
 
-    // Mostrar loading
-    this.loading = true;
-    this.cdr.detectChanges();
+    this.loading.set(true);
 
     try {
-      // Obtener credenciales del usuario actual para reautenticación
-      const { EmailAuthProvider, reauthenticateWithCredential } = await import('firebase/auth');
-      const cred = EmailAuthProvider.credential(currentUser.email!, this.passwordData.current);
+      const { EmailAuthProvider, reauthenticateWithCredential, updatePassword } = await import('firebase/auth');
+      const cred = EmailAuthProvider.credential(currentUser.email!, this.passwordData.current());
       await reauthenticateWithCredential(currentUser, cred);
+      await updatePassword(currentUser, this.passwordData.new());
 
-      // Cambiar la contraseña
-      const { updatePassword } = await import('firebase/auth');
-      await updatePassword(currentUser, this.passwordData.new);
-
-      // Limpiar loading ANTES de mostrar el mensaje
-      this.loading = false;
-      this.cdr.detectChanges();
+      this.loading.set(false);
 
       await Swal.fire({
         icon: 'success',
@@ -271,25 +294,19 @@ export class ProfileComponent implements OnInit {
         showConfirmButton: false
       });
 
-      // Limpiar formulario y ocultar campos
-      this.isChangingPassword = false;
-      this.passwordData = { current: '', new: '', confirm: '' };
-      this.cdr.detectChanges();
+      this.togglePasswordChange();
 
     } catch (error: any) {
-      this.loading = false;
-      this.cdr.detectChanges();
+      this.loading.set(false);
       console.error('Error al cambiar contraseña:', error);
-
+      
       let mensaje = 'No se pudo cambiar la contraseña. Intenta nuevamente.';
       if (error.code === 'auth/wrong-password') {
         mensaje = 'La contraseña actual es incorrecta.';
       } else if (error.code === 'auth/requires-recent-login') {
         mensaje = 'Por seguridad, inicia sesión nuevamente antes de cambiar tu contraseña.';
-      } else if (error.code === 'auth/weak-password') {
-        mensaje = 'La nueva contraseña es demasiado débil. Usa al menos 6 caracteres.';
       }
-
+      
       await Swal.fire({
         icon: 'error',
         title: 'Error',
@@ -300,7 +317,6 @@ export class ProfileComponent implements OnInit {
       });
     }
   }
-
   // ========== MÉTODOS DE NAVEGACIÓN ==========
   scrollToCategories() {
     this.router.navigate(['/menu']).then(() => {
