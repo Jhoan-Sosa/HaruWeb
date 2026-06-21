@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 export interface Categoria {
   categoriaId: string;
@@ -82,8 +83,8 @@ export interface Mesa {
   providedIn: 'root'
 })
 export class ApiService {
-  private apiUrl = 'http://localhost:8002/api';
-
+  // 🔥 HARCODEADO para producción
+  private apiUrl = 'https://haru-nikkei-api.onrender.com/api';
   constructor(private http: HttpClient) { }
 
   // ========== CATEGORÍAS ==========
